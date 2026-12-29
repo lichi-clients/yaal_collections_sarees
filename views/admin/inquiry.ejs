@@ -1,0 +1,29 @@
+<%- include('_top', { pageTitle: 'Enquiry #' + r.id }) %>
+<div class="topbar"><h1>Enquiry #<%= r.id %></h1><a class="btn light" href="/admin/inquiries">← All enquiries</a></div>
+<div class="grid2">
+  <div class="card">
+    <h2><%= r.name %></h2>
+    <dl class="kv">
+      <dt>Received</dt><dd><%= ist(r.created_at) %></dd>
+      <dt>Phone</dt><dd><a href="tel:<%= r.phone %>"><%= r.phone %></a></dd>
+      <dt>Email</dt><dd><%= r.email || '—' %></dd>
+      <dt>Topic</dt><dd><%= r.service || '—' %></dd>
+      <dt>Saree</dt><dd><%= r.product || '—' %></dd>
+      <dt>Message</dt><dd><%= r.message || '—' %></dd>
+    </dl>
+    <div class="actions" style="margin-top:20px">
+      <a class="btn wa" href="<%= waReply %>" target="_blank" rel="noopener">Reply on WhatsApp</a>
+      <a class="btn light" href="tel:<%= r.phone %>">Call</a>
+      <% if (r.email) { %><a class="btn light" href="mailto:<%= r.email %>">Email</a><% } %>
+    </div>
+  </div>
+  <form class="card form" method="post" action="/admin/inquiries/<%= r.id %>">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <h2>Track progress</h2>
+    <div class="field"><label for="st">Status</label><select id="st" name="status"><% STATUSES.forEach(st => { %><option value="<%= st %>" <%= r.status === st ? 'selected' : '' %>><%= st[0].toUpperCase() + st.slice(1) %></option><% }) %></select></div>
+    <div class="field"><label for="nt">Internal notes</label><textarea id="nt" name="notes" placeholder="Saree shown, price quoted, order number, follow-up date…"><%= r.notes %></textarea></div>
+    <div class="actions"><button class="btn">Save</button></div>
+  </form>
+</div>
+<form method="post" action="/admin/inquiries/<%= r.id %>/delete" data-confirm="Delete this enquiry permanently?" style="margin-top:20px"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn danger">Delete enquiry</button></form>
+<%- include('_bottom') %>

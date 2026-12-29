@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title><%= typeof pageTitle !== 'undefined' ? pageTitle + ' · ' : '' %>Admin · <%= s.business_name %></title>
+<link rel="icon" href="/img/favicon.png" type="image/png">
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:ital,wght@0,600;1,600&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/admin.css"></head>
+<body>
+<div class="mob-top"><b>Yaal Collections Admin</b><button onclick="document.querySelector('.side').classList.toggle('open')">Menu</button></div>
+<div class="layout">
+<aside class="side">
+  <div class="brand"><img src="/img/logo-badge.png" alt="" width="40" height="40" style="border-radius:50%"><div><b>Yaal Collections</b><small>Admin Panel</small></div></div>
+  <nav>
+    <a href="/admin" class="<%= path === '/' ? 'active' : '' %>">📊 Dashboard</a>
+    <a href="/admin/inquiries" class="<%= path.startsWith('/inquiries') ? 'active' : '' %>">📩 Enquiries <% if (newCount) { %><span class="pill"><%= newCount %></span><% } %></a>
+    <div class="sep">Online shop</div>
+    <a href="/admin/orders" class="<%= path.startsWith('/orders') ? 'active' : '' %>">🛍️ Orders <% if (newOrders) { %><span class="pill"><%= newOrders %></span><% } %></a>
+    <a href="/admin/inventory" class="<%= path.startsWith('/inventory') ? 'active' : '' %>">📦 Inventory</a>
+    <a href="/admin/shop-products" class="<%= path.startsWith('/shop-products') ? 'active' : '' %>">🥻 Shop Products</a>
+    <a href="/admin/shop-categories" class="<%= path.startsWith('/shop-categories') ? 'active' : '' %>">🏷️ Shop Categories</a>
+    <a href="/admin/customers" class="<%= path.startsWith('/customers') ? 'active' : '' %>">👤 Customers</a>
+    <div class="sep">Website sections</div>
+    <% ['services', 'gallery', 'offers', 'reviews'].forEach(k => { %>
+      <a href="/admin/<%= k %>" class="<%= path === '/' + k || path.startsWith('/' + k + '/') ? 'active' : '' %>"><%= resources[k].icon %> <%= resources[k].title %></a>
+    <% }) %>
+    <div class="sep">Website</div>
+    <a href="/admin/settings" class="<%= path.startsWith('/settings') ? 'active' : '' %>">🛠️ Website Content</a>
+    <a href="/admin/password" class="<%= path.startsWith('/password') ? 'active' : '' %>">🔒 Change Password</a>
+    <a href="/" target="_blank">🌐 View Website ↗</a>
+  </nav>
+  <div class="foot">Signed in as <b><%= user.username %></b><br>
+    <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button>Sign out</button></form></div>
+</aside>
+<main>
+<% if (flash) { %><div class="flash <%= flash.type %>"><%= flash.msg %></div><% } %>

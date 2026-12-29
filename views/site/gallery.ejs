@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="page-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container"><div class="crumbs"><a href="/">Home</a> / Lookbook</div><h1>The Lookbook</h1><svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg><p>Drapes, weaves and borders up close, our kurti sets and our reels. Tap any video to watch with sound.</p></div></section>
+<section class="section">
+  <div class="container">
+    <div class="chips" data-filter-group="#gal">
+      <button class="chip active" data-filter="*">All</button>
+      <button class="chip" data-filter="__video">Videos</button>
+      <% tags.forEach(t => { %><button class="chip" data-filter="<%= t %>"><%= t %></button><% }) %>
+    </div>
+    <div class="masonry" id="gal">
+      <% items.forEach(g => { const vid = g.media_type === 'video'; %>
+      <button class="gi" data-tags="<%= [g.tag, vid ? '__video' : ''].filter(Boolean).join('|') %>" data-lightbox="<%= g.file %>" data-type="<%= g.media_type %>" data-poster="<%= g.poster %>" data-alt="<%= g.title %>" aria-label="<%= vid ? 'Play video' : 'View photo' %>: <%= g.title %>">
+        <% if (vid) { %>
+          <% if (g.poster) { %><img src="<%= g.poster %>" alt="<%= g.title %>" loading="lazy"><% } else { %><video src="<%= g.file %>#t=1" muted playsinline preload="metadata"></video><% } %>
+          <span class="play-btn"><%- icon('play') %></span>
+        <% } else { %><img src="<%= g.file %>" alt="<%= g.title %>" loading="lazy"><% } %>
+        <% if (g.title) { %><span class="cap"><%= g.title %></span><% } %>
+      </button>
+      <% }) %>
+    </div>
+    <% if (!items.length) { %><div class="empty">Lookbook coming soon.</div><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

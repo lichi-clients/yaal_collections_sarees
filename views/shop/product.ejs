@@ -1,0 +1,74 @@
+<%- include('../partials/head', { metaDesc: p.description, ogImage: p.image }) %>
+<%- include('../partials/header') %>
+<section class="section pdp-section">
+  <div class="container">
+    <div class="crumbs dark"><a href="/">Home</a> / <a href="/shop">Shop</a><% if (p.cat) { %> / <a href="/shop?c=<%= p.cat_slug %>"><%= p.cat %></a><% } %> / <%= p.name %></div>
+    <div class="pdp">
+      <div class="pdp-gallery">
+        <button type="button" class="pdp-main" data-lightbox="<%= images[0] || '' %>" data-alt="<%= p.name %>" aria-label="Zoom photo">
+          <img id="pdp-img" src="<%= images[0] || '/img/placeholder.svg' %>" alt="<%= p.name %>">
+          <% if (offPct(p)) { %><span class="off"><%= offPct(p) %>% off</span><% } %>
+        </button>
+        <% if (images.length > 1) { %><div class="pdp-thumbs"><% images.forEach((im, i) => { %>
+          <button type="button" class="<%= i === 0 ? 'on' : '' %>" data-img="<%= im %>" aria-label="Photo <%= i + 1 %>"><img src="<%= im %>" alt="" loading="lazy"></button>
+        <% }) %></div><% } %>
+      </div>
+      <div class="pdp-info" id="buy">
+        <% if (p.cat) { %><a class="eyebrow" href="/shop?c=<%= p.cat_slug %>"><%= p.cat %></a><% } %>
+        <h1><%= p.name %></h1>
+        <div class="code">Product code: <b><%= p.code %></b></div>
+        <div class="pdp-price">
+          <b><%= inr(priceOf(p)) %></b>
+          <% if (offPct(p)) { %><s>MRP <%= inr(p.regular_price) %></s><span class="save">Save <%= inr(p.regular_price - priceOf(p)) %> (<%= offPct(p) %>% off)</span><% } %>
+        </div>
+        <div class="tax">Inclusive of all taxes<%= Number(s.shipping_fee) ? '' : ' · Free shipping' %></div>
+        <% if (note) { %><div class="alert <%= note.type === 'ok' ? 'ok' : 'err' %>"><%= note.msg %></div><% } %>
+        <% if (added) { %><div class="alert ok added"><span><%- icon('check') %> Added to your bag.</span><span><a href="/cart">View bag</a> · <a href="/checkout">Checkout →</a></span></div><% } %>
+        <% if (p.stock > 0) { %>
+          <div class="stock <%= p.stock <= low ? 'low' : '' %>"><%= p.stock <= low ? `Hurry — only ${p.stock} left!` : 'In stock · ready to ship' %></div>
+          <form method="post" action="/cart/add" class="buy-form">
+            <input type="hidden" name="_csrf" value="<%= pcsrf() %>"><input type="hidden" name="product_id" value="<%= p.id %>">
+            <% if (sizes.length) { %>
+              <fieldset class="sizes"><legend>Choose size</legend>
+                <% sizes.forEach(sz => { %><label><input type="radio" name="size" value="<%= sz %>" required><span><%= sz %></span></label><% }) %>
+              </fieldset>
+            <% } %>
+            <div class="buy-row">
+              <label class="qty"><span>Qty</span><select name="qty"><% for (let i = 1; i <= Math.min(10, p.stock); i++) { %><option><%= i %></option><% } %></select></label>
+              <button class="btn btn-wine" type="submit"><%- icon('bag') %> Add to bag</button>
+              <button class="btn btn-gold" type="submit" name="buy" value="1">Buy now</button>
+            </div>
+          </form>
+        <% } else { %>
+          <div class="stock out">Sold out</div>
+          <a class="btn btn-wa" href="<%= wa('Hi! Is "' + p.name + '" (' + p.code + ') coming back in stock?') %>" target="_blank" rel="noopener"><%- icon('whatsapp') %> Ask about restock</a>
+        <% } %>
+        <% nl2br(p.description).forEach(t => { %><p class="desc"><%= t %></p><% }) %>
+        <table class="specs">
+          <tr><th>Fabric</th><td><%= p.fabric || '—' %></td></tr>
+          <tr><th>Colour</th><td><%= p.colour || '—' %></td></tr>
+          <% if (p.length) { %><tr><th>Saree length</th><td><%= p.length %></td></tr><% } %>
+          <% if (p.set_details) { %><tr><th>Set includes</th><td><%= p.set_details %></td></tr><% } %>
+          <% if (sizes.length) { %><tr><th>Sizes</th><td><%= sizes.join(' / ') %></td></tr><% } %>
+          <% if (p.blouse_piece) { %><tr><th>Blouse piece</th><td><%= p.blouse_piece %></td></tr><% } %>
+          <tr><th>Product code</th><td><%= p.code %></td></tr>
+        </table>
+        <ul class="perks">
+          <li><%- icon('truck') %><div><b>Delivery</b><%= s.shop_delivery_text %></div></li>
+          <% if (s.cod_enabled === '1') { %><li><%- icon('cash') %><div><b>Cash on delivery available</b>Pay when your order arrives<%= s.upi_id ? ', or pay by UPI' : '' %>.</div></li><% } %>
+          <li><%- icon('shield') %><div><b>Easy help</b><%= s.shop_returns_text %></div></li>
+          <li><%- icon('whatsapp') %><div><b>Want a closer look?</b>Ask for more photos or a short video of this piece: <a href="<%= wa('Hi! Can I see more photos or a video of "' + p.name + '" (' + p.code + ')?') %>" target="_blank" rel="noopener">ask on WhatsApp</a>.</div></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+<% if (related.length) { %>
+<section class="section tint"><div class="container">
+  <div class="section-head"><div><div class="eyebrow">You may also like</div><h2>You may also love</h2></div><a href="/shop" class="link-arrow">Shop all</a></div>
+  <div class="shop-grid four"><% related.forEach(p => { %><%- include('../partials/shop-card', { p }) %><% }) %></div>
+</div></section>
+<% } %>
+<script type="application/ld+json"><%- JSON.stringify({ '@context': 'https://schema.org', '@type': 'Product', name: p.name, sku: p.code, image: images, description: p.description, brand: { '@type': 'Brand', name: s.business_name },
+  offers: { '@type': 'Offer', priceCurrency: 'INR', price: priceOf(p), availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock' } }).replace(/</g, '\\u003c') %></script>
+<%- include('../partials/footer') %>

@@ -1,0 +1,296 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header', { hero: true }) %>
+<% const freeShip = (parseInt(s.shipping_fee, 10) || 0) === 0; const cod = s.cod_enabled === '1';
+   const ESP = '#3b2719', IVORY = '#fbf6ee', CREAM = '#f4ead9';
+   const D = (from, to) => include('../partials/divider', { from, to });
+   const ph = (i) => photos[i] || photos[0];
+   const ht = s.hero_title.replace(/\.$/, ''); const cut = ht.indexOf(',');
+   const h1a = cut > 0 ? ht.slice(0, cut + 1) : ht, h1b = cut > 0 ? ht.slice(cut + 1).trim() : ''; %>
+
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <svg class="hero-art feather-a" aria-hidden="true"><use href="#y-feather"/></svg>
+  <svg class="hero-art sprig-a" aria-hidden="true"><use href="#y-sprig"/></svg>
+  <div class="container hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow"><%= s.tagline %></div>
+      <h1><span class="h1-serif"><%= h1a %></span><% if (h1b) { %> <span class="h1-script"><%= h1b %></span><% } %></h1>
+      <svg class="hero-rule" aria-hidden="true"><use href="#y-rule"/></svg>
+      <p><%= s.hero_subtitle %></p>
+      <div class="actions">
+        <a href="/shop" class="btn btn-gold"><%- icon('bag') %> Shop the Collection</a>
+        <a href="/stories" class="btn btn-outline"><%- icon('play') %> Watch Our Reels</a>
+      </div>
+      <div class="hero-stats">
+        <% if (priceRange.n) { %><div><b><%= priceRange.n %>+</b><span>Handpicked styles</span></div>
+        <div><b><%= inr(priceRange.lo) %></b><span>Prices start at</span></div><% } %>
+        <% if (freeShip) { %><div><b>Free</b><span>Shipping in India</span></div><% } else if (cod) { %><div><b>COD</b><span>Cash on delivery</span></div><% } %>
+      </div>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <svg class="hero-ring" viewBox="0 0 400 400"><circle cx="200" cy="200" r="196" pathLength="1"/><circle class="r2" cx="200" cy="200" r="186" pathLength="1"/></svg>
+      <div class="arch-frame">
+        <video src="<%= s.hero_video %>" poster="<%= s.hero_poster %>" autoplay muted loop playsinline preload="auto"></video>
+      </div>
+      <svg class="hero-feather"><use href="#y-feather-c"/></svg>
+      <svg class="hero-sprig"><use href="#y-sprig"/></svg>
+      <% if (photos.length) { %><figure class="hero-circle"><img src="<%= ph(1).file %>" alt=""></figure><% } %>
+      <div class="spin-badge">
+        <svg viewBox="0 0 200 200"><defs><path id="circ" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs>
+          <text><textPath href="#circ">YAAL COLLECTIONS · TIMELESS STYLE · UNIQUELY YOU ·</textPath></text></svg>
+        <img src="/img/logo-badge.png" alt="" width="70" height="70">
+      </div>
+    </div>
+  </div>
+  <a href="#collections" class="scroll-cue" aria-label="Scroll down"><span></span></a>
+</section>
+
+<div class="ribbon" aria-hidden="true"><div class="ribbon-track">
+  <% for (let k = 0; k < 2; k++) { %><% ['Silk Sarees', 'Silk Cotton', 'Kurti Sets', 'Cotton Sarees', 'Festive Wear', 'Organza & Florals', 'Pongal Edit', 'New Every Week'].forEach(t => { %><span><%= t %></span><svg><use href="#y-eye"/></svg><% }) %><% } %>
+</div></div>
+
+<section class="trust">
+  <div class="container trust-row">
+    <div><svg class="ic"><use href="#y-saree"/></svg><div><b>Handpicked styles</b><small>Chosen piece by piece</small></div></div>
+    <% if (freeShip) { %><div><svg class="ic"><use href="#y-box"/></svg><div><b>Free shipping</b><small>Delivered across India</small></div></div><% } %>
+    <% if (cod) { %><div><svg class="ic"><use href="#y-bag"/></svg><div><b>Cash on delivery</b><small>Pay when it arrives</small></div></div><% } %>
+    <div><svg class="ic"><use href="#y-chat"/></svg><div><b>Video on request</b><small>See it before you buy</small></div></div>
+  </div>
+</section>
+
+<% if (cats.length) { %>
+<section class="section pattern-light" id="collections">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div><div class="eyebrow">Shop by collection</div><h2>Find <em>your</em> kind of graceful</h2><%- include('../partials/ornament') %></div>
+    </div>
+    <div class="cat-grid">
+      <% cats.forEach((c, i) => { %>
+      <a class="cat-tile reveal" href="/shop?c=<%= c.slug %>" style="--d:<%= i * 70 %>ms">
+        <span class="disc">
+          <svg class="ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="48.5"/></svg>
+          <span class="img"><img src="<%= c.cover || '/img/placeholder.svg' %>" alt="<%= c.name %>" loading="lazy"></span>
+        </span>
+        <b><%= c.name %></b>
+        <small><%= c.cnt %> piece<%= c.cnt === 1 ? '' : 's' %></small>
+      </a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (featured.length) { %>
+<%- D(IVORY, CREAM) %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">Handpicked for you</div><h2>The Yaal <em>edit</em></h2></div>
+      <a href="/shop" class="link-arrow">Shop everything</a>
+    </div>
+    <div class="shop-grid four"><% featured.forEach(p => { %><%- include('../partials/shop-card', { p }) %><% }) %></div>
+  </div>
+</section>
+<%- D(CREAM, IVORY) %>
+<% } %>
+
+<section class="section story-sec">
+  <div class="container story">
+    <div class="story-media reveal">
+      <svg class="story-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/></svg>
+      <div class="arch-photo"><img src="<%= ph(0).file %>" alt="<%= ph(0).title %>" loading="lazy"></div>
+      <% if (photos[9]) { %><div class="circle-photo"><img src="<%= photos[9].file %>" alt="<%= photos[9].title %>" loading="lazy"></div><% } %>
+      <svg class="story-yaal" aria-hidden="true"><use href="#y-yaal"/></svg>
+      <svg class="story-feather" aria-hidden="true"><use href="#y-feather-c"/></svg>
+    </div>
+    <div class="reveal">
+      <div class="eyebrow">Our story</div>
+      <h2><%= s.about_title %></h2>
+      <% nl2br(s.about_text).slice(0, 2).forEach(p => { %><p><%= p %></p><% }) %>
+      <p class="signature"><%= s.owner_name ? s.owner_name : 'Yaal Collections' %><small><%= s.owner_name ? 'Founder, ' + s.business_name : 'Timeless style, uniquely you' %></small></p>
+      <div class="actions-row">
+        <a href="/about" class="btn btn-outline">Read our story</a>
+        <a href="<%= wa('Hi ' + s.business_name + '!') %>" target="_blank" rel="noopener" class="link-arrow">Say hello on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<% if (edits.length) { %>
+<%- D(IVORY, ESP) %>
+<section class="section dark pattern-dark" id="stories">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div><%- include('../partials/ornament', { light: true }) %><div class="eyebrow">Watch &amp; shop</div><h2>Yaal <em>Stories</em></h2>
+      <p>Every piece is draped and filmed before it reaches you. Watch the reels, see the real colour and fall, then shop the look.</p></div>
+    </div>
+    <div class="svc-grid four">
+      <% edits.forEach((ed, i) => { %>
+      <article class="svc-card reveal" style="--d:<%= i * 90 %>ms">
+        <% if (ed.video) { %>
+          <video data-autoplay data-src="<%= ed.video %>" poster="<%= ed.poster %>" muted loop playsinline preload="none"></video>
+        <% } else if (ed.poster) { %><img class="poster" src="<%= ed.poster %>" alt="" loading="lazy"><% } %>
+        <div class="num"><%= ed.video ? 'Reel' : 'Lookbook' %> · <%= ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII'][i] || i + 1 %></div>
+        <div class="body">
+          <h3><a href="/stories/<%= ed.slug %>"><%= ed.title %></a></h3>
+          <p><%= ed.summary %></p>
+          <div class="row">
+            <a class="more" href="/stories/<%= ed.slug %>"><%= ed.video ? 'Watch & shop' : 'See the look' %> →</a>
+            <% if (ed.video) { %><button class="play-btn" data-lightbox="<%= ed.video %>" data-type="video" data-poster="<%= ed.poster %>" aria-label="Watch <%= ed.title %> with sound"><%- icon('play') %></button><% } %>
+          </div>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<%- D(ESP, IVORY) %>
+<% } %>
+
+<% if (photos.length > 3) { %>
+<section class="section lookbook-sec">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">The lookbook</div><h2>Draped in <em>Yaal</em></h2></div>
+      <a href="/gallery" class="link-arrow">Open the lookbook</a>
+    </div>
+  </div>
+  <div class="lookbook" tabindex="0" aria-label="Lookbook photos, scroll sideways">
+    <% photos.forEach((g, i) => { %>
+    <button class="lb-item<%= i % 2 ? ' alt' : '' %>" data-lightbox="<%= g.file %>" data-type="image" data-alt="<%= g.title %>" aria-label="View photo: <%= g.title %>">
+      <img src="<%= g.file %>" alt="<%= g.title %>" loading="lazy"><span class="cap"><%= g.title %></span>
+    </button>
+    <% }) %>
+  </div>
+</section>
+<% } %>
+
+<section class="section budget-sec pattern-light">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div><div class="eyebrow">Shop by budget</div><h2>Something lovely for <em>every</em> budget</h2><%- include('../partials/ornament') %></div>
+    </div>
+    <div class="coins">
+      <a class="coin reveal" href="/shop?price=u2500" style="--d:0ms"><small>Under</small><b>₹2,500</b><span>Cottons, linens &amp; florals</span><i>Shop →</i></a>
+      <a class="coin reveal" href="/shop?price=2500-3999" style="--d:90ms"><small>₹2,500 to</small><b>₹3,999</b><span>Organzas, georgettes &amp; satin</span><i>Shop →</i></a>
+      <a class="coin reveal" href="/shop?price=4000-5499" style="--d:180ms"><small>₹4,000 to</small><b>₹5,499</b><span>Soft silks &amp; designer drapes</span><i>Shop →</i></a>
+      <a class="coin dark reveal" href="/shop?price=o5500" style="--d:270ms"><small>₹5,500 &amp;</small><b>Above</b><span>Wedding &amp; festive silks</span><i>Shop →</i></a>
+    </div>
+  </div>
+</section>
+
+<% if (newArrivals.length) { %>
+<%- D(IVORY, CREAM) %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">Just in</div><h2>New <em>arrivals</em></h2></div>
+      <a href="/shop?only=new" class="link-arrow">See all new arrivals</a>
+    </div>
+    <div class="shop-grid four"><% newArrivals.slice(0, 4).forEach(p => { %><%- include('../partials/shop-card', { p }) %><% }) %></div>
+  </div>
+</section>
+<%- D(CREAM, IVORY) %>
+<% } %>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div><div class="eyebrow">How it works</div><h2>From our hands to <em>yours</em></h2><%- include('../partials/ornament') %></div>
+    </div>
+    <div class="steps">
+      <div class="step reveal" style="--d:0ms"><span class="sn">01</span><svg class="sic"><use href="#y-saree"/></svg><h3>Browse</h3><p>Explore the shop by collection, colour or budget, or watch our reels.</p></div>
+      <div class="step reveal" style="--d:90ms"><span class="sn">02</span><svg class="sic"><use href="#y-chat"/></svg><h3>Ask</h3><p>Want a closer look? WhatsApp us the product code for a video or more photos.</p></div>
+      <div class="step reveal" style="--d:180ms"><span class="sn">03</span><svg class="sic"><use href="#y-bag"/></svg><h3>Order</h3><p>Add to bag and check out in a minute<%= cod ? ', with cash on delivery available' : '' %>.</p></div>
+      <div class="step reveal" style="--d:270ms"><span class="sn">04</span><svg class="sic"><use href="#y-box"/></svg><h3>Unbox &amp; drape</h3><p>Packed with care in Tamil Nadu and shipped to you<%= freeShip ? ' free, anywhere in India' : '' %>.</p></div>
+    </div>
+  </div>
+</section>
+
+<% if (offers.length) { %>
+<%- D(IVORY, CREAM) %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">Right now</div><h2>Offers &amp; <em>specials</em></h2></div>
+      <a href="/offers" class="link-arrow">All offers</a>
+    </div>
+    <div class="offer-grid">
+      <% offers.forEach(o => { %>
+      <article class="offer reveal">
+        <% if (o.image) { %><img src="<%= o.image %>" alt="" loading="lazy"><% } %>
+        <% if (o.badge) { %><span class="badge"><%= o.badge %></span><% } %>
+        <div class="body">
+          <h3><%= o.title %></h3>
+          <p><%= o.description %></p>
+          <% if (o.valid_till) { %><div class="valid">Valid till <%= new Date(o.valid_till).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></div><% } %>
+          <a href="<%= wa('Hi! I am interested in the offer: ' + o.title) %>" target="_blank" rel="noopener" class="link-arrow">Ask on WhatsApp</a>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<%- D(CREAM, reviews.length ? ESP : IVORY) %>
+<% } else if (reviews.length) { %><%- D(IVORY, ESP) %><% } %>
+
+<% if (reviews.length) { %>
+<section class="section dark pattern-dark" id="reviews">
+  <div class="container">
+    <div class="section-head center reveal">
+      <div><%- include('../partials/ornament', { light: true }) %><div class="eyebrow">Kind words</div><h2>Loved by our <em>customers</em></h2></div>
+    </div>
+    <div class="rev-track">
+      <% reviews.forEach(r => { %>
+      <figure class="rev" style="margin:0">
+        <div class="stars" aria-label="<%= r.rating %> stars"><%= '★'.repeat(Math.max(1, Math.min(5, r.rating))) %></div>
+        <q><%= r.text %></q>
+        <figcaption class="who"><span class="av"><%= initial(r.name) %></span><div><%= r.name %><small>Customer</small></div></figcaption>
+      </figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<%- D(ESP, IVORY) %>
+<% } %>
+
+<section class="section cta-sec">
+  <div class="container">
+    <div class="cta-band reveal">
+      <svg class="cta-feather l" aria-hidden="true"><use href="#y-feather"/></svg>
+      <svg class="cta-feather r" aria-hidden="true"><use href="#y-feather"/></svg>
+      <img class="cta-logo" src="/img/logo-light.png" alt="" width="200" height="206" loading="lazy">
+      <div class="cta-copy">
+        <div class="eyebrow">Need help choosing?</div>
+        <h2>Tell us the occasion. <em>We'll find your drape.</em></h2>
+        <p>Share the occasion, your favourite colours and budget on WhatsApp, and we'll suggest pieces from the collection, with videos.</p>
+        <div class="actions">
+          <a href="<%= wa('Hi ' + s.business_name + ', can you help me choose a saree?') %>" target="_blank" rel="noopener" class="btn btn-gold"><%- icon('whatsapp') %> Chat on WhatsApp</a>
+          <a href="/shop" class="btn btn-ghost"><%- icon('bag') %> Browse the shop</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section insta" style="padding-top:0">
+  <div class="container">
+    <div class="section-head reveal">
+      <div><div class="eyebrow">@yaal.collections</div><h2>Follow our <em>story</em></h2></div>
+      <% if (s.instagram) { %><a href="<%= s.instagram %>" target="_blank" rel="noopener" class="btn btn-outline"><%- icon('instagram') %> Follow on Instagram</a><% } %>
+    </div>
+    <div class="insta-grid">
+      <% photos.slice(2, 8).forEach(g => { %>
+      <a class="ig reveal" href="<%= s.instagram || '/gallery' %>" target="_blank" rel="noopener" aria-label="<%= g.title %> on Instagram"><img src="<%= g.file %>" alt="<%= g.title %>" loading="lazy"><span class="cap"><%- icon('instagram') %></span></a>
+      <% }) %>
+    </div>
+  </div>
+</section>
+
+<script type="application/ld+json"><%- JSON.stringify({
+  '@context': 'https://schema.org', '@type': 'ClothingStore', name: s.business_name, description: s.hero_subtitle,
+  telephone: s.phone, email: s.email || undefined, image: '/img/logo-round.png', priceRange: priceRange.n ? `₹${priceRange.lo} – ₹${priceRange.hi}` : undefined,
+  address: { '@type': 'PostalAddress', streetAddress: s.address || undefined, addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+  sameAs: [s.instagram, s.facebook, s.youtube].filter(Boolean),
+}).replace(/</g, '\\u003c') %></script>
+<%- include('../partials/footer') %>

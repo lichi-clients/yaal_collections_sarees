@@ -1,0 +1,12 @@
+<%- include('_top', { pageTitle: 'Customers' }) %>
+<div class="topbar"><h1>Customers</h1></div>
+<form class="filters" method="get"><input type="search" name="q" value="<%= q %>" placeholder="Name, mobile or email"><button class="btn light">Search</button></form>
+<% if (rows.length) { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Customer</th><th>Mobile</th><th>Email</th><th>Joined</th><th>Orders</th><th>Total spent</th><th>Last order</th></tr></thead>
+  <tbody><% rows.forEach(c => { %>
+    <tr><td><a href="/admin/customers/<%= c.id %>"><b><%= c.name %></b></a></td><td><%= c.phone %></td><td><%= c.email || '—' %></td><td><%= ist(c.created_at) %></td>
+      <td><%= c.orders %></td><td><%= inr(c.spent) %></td><td><%= c.last_order ? ist(c.last_order) : '—' %></td></tr>
+  <% }) %></tbody></table></div>
+<% } else { %><div class="card muted"><%= q ? 'No customers match.' : 'No customer accounts yet. Customers create one when they check out in the shop.' %></div><% } %>
+<%- include('_bottom') %>

@@ -1,0 +1,11 @@
+<aside class="acct-nav">
+  <div class="hello"><span class="av"><%= initial(customer.name) %></span><div><small>Hello,</small><b><%= customer.name %></b></div></div>
+  <nav>
+    <a href="/account" class="<%= tab === 'home' ? 'on' : '' %>">Overview</a>
+    <a href="/account/orders" class="<%= tab === 'orders' ? 'on' : '' %>">My Orders</a>
+    <a href="/account/addresses" class="<%= tab === 'addresses' ? 'on' : '' %>">Saved Addresses</a>
+    <a href="/account/profile" class="<%= tab === 'profile' ? 'on' : '' %>">Profile & Password</a>
+    <a href="/cart">My Bag<%= cartCount ? ' (' + cartCount + ')' : '' %></a>
+  </nav>
+  <form method="post" action="/account/logout"><input type="hidden" name="_csrf" value="<%= pcsrf() %>"><button class="signout">Sign out</button></form>
+</aside>

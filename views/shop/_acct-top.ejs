@@ -1,0 +1,7 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="section shop-section">
+  <div class="container acct">
+    <%- include('../partials/account-nav') %>
+    <div class="acct-main">
+      <% if (typeof note !== 'undefined' && note) { %><div class="alert <%= note.type === 'ok' ? 'ok' : 'err' %>"><%= note.msg %></div><% } %>

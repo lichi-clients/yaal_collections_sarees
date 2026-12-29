@@ -1,0 +1,36 @@
+<%- include('_top', { pageTitle: 'Website Content' }) %>
+<div class="topbar"><h1>Website Content</h1><a class="btn light" href="/" target="_blank">View website ↗</a></div>
+<form method="post" action="/admin/settings" enctype="multipart/form-data">
+  <input type="hidden" name="_csrf" value="<%= csrf %>">
+  <% groups.forEach(g => { %>
+  <fieldset><legend><%= g.title %></legend><div class="form" style="max-width:none">
+    <% g.fields.forEach(f => { const v = s[f.key] || ''; %>
+      <div class="field">
+        <label for="s-<%= f.key %>"><%= f.label %></label>
+        <% if (f.type === 'textarea') { %><textarea id="s-<%= f.key %>" name="<%= f.key %>"><%= v %></textarea>
+        <% } else if (f.type === 'video' || f.type === 'image') { %>
+          <div class="filebox">
+            <div class="preview" id="pv-<%= f.key %>"><% if (v) { %><% if (f.type === 'video') { %><video src="<%= v %>" muted autoplay loop playsinline></video><% } else { %><img src="<%= v %>" alt=""><% } %><% } %></div>
+            <div class="inputs">
+              <% if (f.type === 'video') { %>
+                <label for="s-<%= f.key %>" style="font-weight:400">Choose one of your videos…</label>
+                <select id="s-<%= f.key %>" name="<%= f.key %>">
+                  <option value="/media/videos/hero.mp4" <%= v === '/media/videos/hero.mp4' ? 'selected' : '' %>>Highlights montage (default)</option>
+                  <% videos.forEach(x => { %><option value="<%= x.file %>" <%= v === x.file ? 'selected' : '' %>><%= x.title %></option><% }) %>
+                  <% if (v && v !== '/media/videos/hero.mp4' && !videos.some(x => x.file === v)) { %><option value="<%= v %>" selected>Uploaded: <%= v %></option><% } %>
+                </select>
+                <small>…or upload a new one (MP4, under ~15 MB recommended, plays muted on loop):</small>
+              <% } else { %><input type="hidden" name="<%= f.key %>" value="<%= v %>"><% } %>
+              <input type="file" name="<%= f.key %>" accept="<%= f.type %>/*" data-preview="pv-<%= f.key %>">
+            </div>
+          </div>
+        <% } else if (f.type === 'select') { %><select id="s-<%= f.key %>" name="<%= f.key %>"><% f.options.forEach(([ov, ol]) => { %><option value="<%= ov %>" <%= v === ov ? 'selected' : '' %>><%= ol %></option><% }) %></select>
+        <% } else { %><input type="<%= f.type === 'number' ? 'number' : 'text' %>" id="s-<%= f.key %>" name="<%= f.key %>" value="<%= v %>"<%- f.type === 'number' ? ' min="0"' : '' %>><% } %>
+        <% if (f.help) { %><div class="help"><%= f.help %></div><% } %>
+      </div>
+    <% }) %>
+  </div></fieldset>
+  <% }) %>
+  <button class="btn">Save website content</button>
+</form>
+<%- include('_bottom') %>

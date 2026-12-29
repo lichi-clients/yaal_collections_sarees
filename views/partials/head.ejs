@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title><%= title ? title + ' | ' + s.business_name : s.business_name + ' · ' + s.tagline %></title>
+<meta name="description" content="<%= typeof metaDesc !== 'undefined' ? metaDesc : s.hero_subtitle %>">
+<meta property="og:title" content="<%= title || s.business_name %>">
+<meta property="og:description" content="<%= typeof metaDesc !== 'undefined' ? metaDesc : s.hero_subtitle %>">
+<meta property="og:image" content="<%= typeof ogImage !== 'undefined' ? ogImage : '/img/og.jpg' %>">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#f7efe1">
+<link rel="icon" href="/img/favicon-48.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&display=block" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Marcellus&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/shop.css">
+<script>
+  document.documentElement.classList.add('js');
+  // the logo intro plays once per visit (per browser-tab session)
+  try { if (sessionStorage.getItem('yaal-intro')) document.documentElement.classList.add('intro-seen'); } catch (e) {}
+</script>
+</head>
+<body>
+<%- include('art') %>
+<div class="loader" id="loader" aria-hidden="true">
+  <div class="ld-stage">
+    <svg class="ld-ring" viewBox="0 0 220 220"><circle cx="110" cy="110" r="104" pathLength="1"/><circle class="ld-ring2" cx="110" cy="110" r="98" pathLength="1"/></svg>
+    <svg class="ld-feather"><use href="#y-feather"/></svg>
+    <svg class="ld-feather-c"><use href="#y-feather-c"/></svg>
+    <svg class="ld-sprig"><use href="#y-sprig"/></svg>
+    <div class="ld-mark"><span class="ld-y">Y</span><span class="ld-aal">aal</span></div>
+    <div class="ld-coll">Collections</div>
+    <svg class="ld-rule"><use href="#y-rule"/></svg>
+    <div class="ld-tag">Timeless style, uniquely you</div>
+  </div>
+  <div class="ld-bar"><i></i></div>
+</div>

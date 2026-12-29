@@ -1,0 +1,49 @@
+<%- include('../partials/head', { metaDesc: ed.summary, ogImage: ed.poster }) %>
+<%- include('../partials/header') %>
+<section class="page-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container"><div class="crumbs"><a href="/">Home</a> / <a href="/stories">Stories</a> / <%= ed.title %></div><h1><%= ed.title %></h1><svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg><p><%= ed.summary %></p></div></section>
+<section class="section">
+  <div class="container detail">
+    <div class="detail-media single">
+      <% if (ed.video) { %><video src="<%= ed.video %>" poster="<%= ed.poster %>" controls playsinline preload="metadata"></video>
+      <% } else if (ed.poster) { %><img src="<%= ed.poster %>" alt="<%= ed.title %>"><% } %>
+    </div>
+    <div>
+      <div class="eyebrow"><%= ed.video ? 'Yaal reel' : 'Lookbook' %></div>
+      <h2><%= ed.title %></h2>
+      <% nl2br(ed.description).forEach(p => { %><p><%= p %></p><% }) %>
+      <ul class="info-list">
+        <% if (s.owner_name) { %><li><b>Presented by</b> <%= s.owner_name %>, <%= s.business_name %></li><% } %>
+        <li><b>Like something?</b> Send us a screenshot on WhatsApp and we will tell you the price and availability</li>
+        <li><b>Delivery</b> <%= s.shop_delivery_text %></li>
+      </ul>
+      <div class="actions">
+        <a href="<%= ed.shop_link || '/shop' %>" class="btn btn-wine"><%- icon('bag') %> Shop this look</a>
+        <a href="<%= wa('Hi! I saw "' + ed.title + '" on your website and I would like to know more.') %>" target="_blank" rel="noopener" class="btn btn-wa"><%- icon('whatsapp') %> Ask on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+<% if (picks.length) { %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head"><div><div class="eyebrow">Shop the look</div><h2>Pieces you may like</h2></div><a class="link-arrow" href="<%= ed.shop_link || '/shop' %>">See more</a></div>
+    <div class="shop-grid four"><% picks.forEach(p => { %><%- include('../partials/shop-card', { p }) %><% }) %></div>
+  </div>
+</section>
+<% } %>
+<% if (others.length) { %>
+<section class="section dark pattern-dark">
+  <div class="container">
+    <div class="section-head"><div><div class="eyebrow">Keep watching</div><h2>More Yaal stories</h2></div></div>
+    <div class="svc-grid">
+      <% others.slice(0, 3).forEach((o) => { %>
+      <article class="svc-card">
+        <% if (o.video) { %><video data-autoplay data-src="<%= o.video %>" poster="<%= o.poster %>" muted loop playsinline preload="none"></video><% } else if (o.poster) { %><img class="poster" src="<%= o.poster %>" alt=""><% } %>
+        <div class="body"><h3><a href="/stories/<%= o.slug %>"><%= o.title %></a></h3><p><%= o.summary %></p><a class="more" href="/stories/<%= o.slug %>"><%= o.video ? 'Watch & shop' : 'See the look' %> →</a></div>
+      </article>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+<%- include('../partials/footer') %>

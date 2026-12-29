@@ -1,0 +1,45 @@
+<%- include('_top', { pageTitle: 'Dashboard' }) %>
+<div class="topbar"><h1>Welcome back 👋</h1><div class="actions"><a class="btn light" href="/admin/orders">🛍️ Orders</a><a class="btn" href="/admin/shop-products/new">+ Add shop product</a></div></div>
+<% if (placeholderWa) { %><div class="warn">⚠️ The WhatsApp number is still a placeholder. <a href="/admin/settings"><b>Set the real number in Website Content</b></a> so customer messages reach you.</div><% } %>
+<h2 class="dash-h">Online shop</h2>
+<div class="stats">
+  <a class="stat hl" href="/admin/orders?status=placed"><b><%= shop.newOrders %></b><span>New orders to confirm</span></a>
+  <a class="stat" href="/admin/orders?status=open"><b><%= shop.toShip %></b><span>Confirmed / packed — to ship</span></a>
+  <a class="stat" href="/admin/orders"><b><%= inr(shop.month.amt) %></b><span>Sales this month (<%= shop.month.n %> orders)</span></a>
+  <a class="stat<%= shop.low + shop.out ? ' warnstat' : '' %>" href="/admin/inventory?show=<%= shop.out ? 'out' : 'low' %>"><b><%= shop.low + shop.out %></b><span><%= shop.out %> sold out · <%= shop.low %> low stock</span></a>
+  <a class="stat" href="/admin/customers"><b><%= shop.customers %></b><span>Customer accounts</span></a>
+</div>
+<% if (shop.unpaidUpi) { %><div class="warn">💳 <b><%= shop.unpaidUpi %></b> UPI order<%= shop.unpaidUpi > 1 ? 's are' : ' is' %> waiting for payment. <a href="/admin/orders?pay=pending">Check payments →</a></div><% } %>
+<% if (recentOrders.length) { %>
+<div class="topbar" style="margin-bottom:12px"><h2 style="margin:0">Latest orders</h2><a href="/admin/orders">All orders →</a></div>
+<div class="table-wrap" style="margin-bottom:28px"><table>
+  <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+  <tbody><% recentOrders.forEach(o => { %>
+    <tr><td><a href="/admin/orders/<%= o.id %>"><b><%= o.order_no %></b></a></td><td><%= ist(o.created_at) %></td><td><%= o.ship_name %></td><td><%= o.cnt %></td><td><b><%= inr(o.total) %></b></td>
+      <td><%= PAY_LABEL[o.payment_method] %> · <span class="badge pay-<%= o.payment_status %>"><%= o.payment_status %></span></td><td><span class="badge st-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span></td></tr>
+  <% }) %></tbody></table></div>
+<% } %>
+<h2 class="dash-h">Enquiries & website</h2>
+<div class="stats">
+  <a class="stat" href="/admin/inquiries?status=new"><b><%= stats.newInq %></b><span>New enquiries</span></a>
+  <a class="stat" href="/admin/inquiries?status=contacted"><b><%= stats.open %></b><span>Open enquiries (new + contacted)</span></a>
+  <a class="stat" href="/admin/shop-products"><b><%= stats.products %></b><span>Sarees in the shop</span></a>
+  <a class="stat" href="/admin/gallery"><b><%= stats.gallery %></b><span>Gallery items</span></a>
+  <a class="stat" href="/admin/offers"><b><%= stats.offers %></b><span>Active offers</span></a>
+</div>
+<div class="topbar" style="margin-bottom:12px"><h2 style="margin:0">Latest enquiries</h2><a href="/admin/inquiries">View all (<%= stats.totalInq %>) →</a></div>
+<% if (recent.length) { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Name</th><th>Phone</th><th>Topic</th><th>Saree</th><th>Status</th></tr></thead>
+  <tbody><% recent.forEach(r => { %>
+    <tr><td><%= ist(r.created_at) %></td><td><a href="/admin/inquiries/<%= r.id %>"><b><%= r.name %></b></a></td><td><%= r.phone %></td>
+      <td><%= r.service || '—' %></td><td><%= r.product || '—' %></td><td><span class="badge <%= r.status %>"><%= r.status %></span></td></tr>
+  <% }) %></tbody></table></div>
+<% } else { %><div class="card muted">No enquiries yet. They'll appear here when customers use the contact form.</div><% } %>
+<div class="grid2" style="margin-top:24px">
+  <div class="card"><h2>Quick actions</h2><div class="actions">
+    <a class="btn light" href="/admin/shop-products/new">Add shop product</a><a class="btn light" href="/admin/inventory">Update stock</a><a class="btn light" href="/admin/gallery/new">Upload photo / video</a><a class="btn light" href="/admin/offers/new">Create offer</a>
+    <a class="btn light" href="/admin/services">Edit stories & reels</a><a class="btn light" href="/admin/settings">Change hero video</a></div></div>
+  <div class="card"><h2>Tips</h2><p class="muted" style="margin:0">Vertical (reel-style) MP4 videos under ~30 MB load best. Confirm new orders quickly and send the WhatsApp confirmation from the order page. Stock goes down automatically with every online order — use <b>Inventory</b> for sales made outside the website (Instagram, WhatsApp, in person) and for new stock.</p></div>
+</div>
+<%- include('_bottom') %>

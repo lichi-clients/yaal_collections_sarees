@@ -1,0 +1,41 @@
+<%- include('../partials/head', { metaDesc: 'Contact Yaal Collections, Tamil Nadu, on WhatsApp, phone or Instagram: questions about a product, your order or delivery.' }) %>
+<%- include('../partials/header') %>
+<section class="page-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container"><div class="crumbs"><a href="/">Home</a> / Contact</div><h1>Contact Us</h1><svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg><p>Questions about a saree, sizes or your order? Reach us on WhatsApp, phone or Instagram.</p></div></section>
+<section class="section">
+  <div class="container contact-grid">
+    <div class="contact-info">
+      <div class="eyebrow">Get in touch</div>
+      <h2>We'd love to help you <em>find your look</em></h2>
+      <div class="item"><span class="ic"><%- icon('whatsapp') %></span><div><h4>WhatsApp</h4><p><a href="<%= wa('Hi ' + s.business_name + '!') %>" target="_blank" rel="noopener">Chat with us: send a product code for photos &amp; price</a></p></div></div>
+      <% if (s.phone) { %><div class="item"><span class="ic"><%- icon('phone') %></span><div><h4>Call</h4><p><a href="tel:<%= s.phone.replace(/[^\d+]/g, '') %>"><%= s.phone %></a><% if (s.phone2) { %> &nbsp;·&nbsp; <a href="tel:<%= s.phone2.replace(/[^\d+]/g, '') %>"><%= s.phone2 %></a><% } %></p></div></div><% } %>
+      <% if (s.email) { %><div class="item"><span class="ic"><%- icon('mail') %></span><div><h4>Email</h4><p><a href="mailto:<%= s.email %>"><%= s.email %></a></p></div></div><% } %>
+      <% if (s.instagram) { %><div class="item"><span class="ic"><%- icon('instagram') %></span><div><h4>Instagram</h4><p><a href="<%= s.instagram %>" target="_blank" rel="noopener">@<%= s.instagram.replace(/\/+$/, '').split('/').pop() %></a></p></div></div><% } %>
+      <% if (s.address) { %><div class="item"><span class="ic"><%- icon('pin') %></span><div><h4>Based in</h4><p><% if (mapsUrl) { %><a href="<%= mapsUrl %>" target="_blank" rel="noopener"><%= s.address %></a><% } else { %><%= s.address %><% } %></p></div></div><% } %>
+      <div class="item"><span class="ic"><%- icon('clock') %></span><div><h4>Hours</h4><% nl2br(s.hours).forEach(h => { %><p><%= h %></p><% }) %></div></div>
+    </div>
+    <div class="form-card" id="form">
+      <% if (sent) { %><div class="alert ok"><b>Thank you!</b> We've received your message and will contact you shortly. For a faster reply, <a href="<%= wa('Hi! I just sent a message on your website.') %>" target="_blank" rel="noopener" style="text-decoration:underline">message us on WhatsApp</a>.</div><% } %>
+      <% if (error) { %><div class="alert err"><%= error %></div><% } %>
+      <form method="post" action="/contact" novalidate>
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="form-grid">
+          <div><label for="f-name">Your name *</label><input id="f-name" name="name" required maxlength="100" value="<%= form.name || '' %>" autocomplete="name"></div>
+          <div><label for="f-phone">Phone / WhatsApp *</label><input id="f-phone" name="phone" required inputmode="tel" maxlength="20" value="<%= form.phone || '' %>" autocomplete="tel"></div>
+          <div><label for="f-email">Email</label><input id="f-email" name="email" type="email" maxlength="120" value="<%= form.email || '' %>" autocomplete="email"></div>
+          <div><label for="f-topic">What is it about?</label>
+            <select id="f-topic" name="service"><option value="">Choose a topic</option>
+              <% topics.forEach(t => { %><option <%= form.service === t ? 'selected' : '' %>><%= t %></option><% }) %></select></div>
+          <div class="full"><label for="f-prod">Product name or code (optional)</label><input id="f-prod" name="product" maxlength="160" value="<%= form.product || '' %>" placeholder="e.g. SAR021 or Kalamkari Story Print Saree"></div>
+          <div class="full"><label for="f-msg">Your message</label><textarea id="f-msg" name="message" maxlength="2000" placeholder="Occasion, colours you like, budget, order number…"><%= form.message || '' %></textarea></div>
+          <div class="full"><button class="btn btn-wine" type="submit" style="width:100%">Send message</button></div>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+<% if (s.map_query) { %>
+<section style="padding:0 0 80px"><div class="container">
+  <iframe class="map" title="Map to <%= s.business_name %>" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=<%= encodeURIComponent(s.map_query || s.address) %>&output=embed"></iframe>
+</div></section>
+<% } %>
+<%- include('../partials/footer') %>

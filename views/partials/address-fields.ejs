@@ -1,0 +1,11 @@
+<div class="form-grid">
+  <div><label for="a-name">Full name *</label><input id="a-name" name="name" maxlength="80" value="<%= a.name || '' %>" autocomplete="shipping name"></div>
+  <div><label for="a-phone">Mobile number *</label><input id="a-phone" name="phone" inputmode="tel" maxlength="14" value="<%= a.phone || '' %>" autocomplete="shipping tel" placeholder="10-digit mobile"></div>
+  <div class="full"><label for="a-line1">House no., building, street *</label><input id="a-line1" name="line1" maxlength="160" value="<%= a.line1 || '' %>" autocomplete="shipping address-line1"></div>
+  <div class="full"><label for="a-line2">Area / locality</label><input id="a-line2" name="line2" maxlength="160" value="<%= a.line2 || '' %>" autocomplete="shipping address-line2"></div>
+  <div><label for="a-landmark">Landmark</label><input id="a-landmark" name="landmark" maxlength="100" value="<%= a.landmark || '' %>" placeholder="Optional"></div>
+  <div><label for="a-pin">PIN code *</label><input id="a-pin" name="pincode" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" value="<%= a.pincode || '' %>" autocomplete="shipping postal-code"></div>
+  <div><label for="a-city">City / town *</label><input id="a-city" name="city" maxlength="60" value="<%= a.city || '' %>" autocomplete="shipping address-level2"></div>
+  <div><label for="a-state">State *</label><select id="a-state" name="state" autocomplete="shipping address-level1"><option value="">Select state</option>
+    <% STATES.forEach(st => { %><option <%= (a.state || '') === st ? 'selected' : '' %>><%= st %></option><% }) %></select></div>
+</div>

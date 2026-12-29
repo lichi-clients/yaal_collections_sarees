@@ -1,0 +1,55 @@
+<%- include('../partials/head', { metaDesc: 'The story of Yaal Collections, Tamil Nadu: handpicked silk, silk cotton and cotton sarees, kurti sets and festive wear. Timeless style, uniquely you.' }) %>
+<%- include('../partials/header') %>
+<section class="page-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container"><div class="crumbs"><a href="/">Home</a> / Our Story</div><h1>Our Story</h1><svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg><p><%= s.tagline %></p></div></section>
+<section class="section story-sec">
+  <div class="container story">
+    <div class="story-media reveal">
+      <svg class="story-ring" viewBox="0 0 400 400" aria-hidden="true"><circle cx="200" cy="200" r="196"/></svg>
+      <div class="arch-photo"><img src="<%= photos[1] ? photos[1].file : '/img/logo-round.png' %>" alt="<%= photos[1] ? photos[1].title : s.business_name %>" loading="lazy"></div>
+      <% if (photos[9] || photos[1]) { const c = photos[2] || photos[9]; %><div class="circle-photo"><img src="<%= c.file %>" alt="<%= c.title %>" loading="lazy"></div><% } %>
+      <svg class="story-yaal" aria-hidden="true"><use href="#y-yaal"/></svg>
+      <svg class="story-feather" aria-hidden="true"><use href="#y-feather-c"/></svg>
+    </div>
+    <div class="reveal">
+      <div class="eyebrow">Yaal Collections</div>
+      <h2><%= s.about_title %></h2>
+      <% nl2br(s.about_text).forEach(p => { %><p><%= p %></p><% }) %>
+      <% if (s.owner_name) { %><p class="signature"><%= s.owner_name %><small>Founder, <%= s.business_name %></small></p><% } %>
+      <div class="actions-row"><a href="/shop" class="btn btn-wine"><%- icon('bag') %> Shop the collection</a><a href="/stories" class="link-arrow">Watch our stories</a></div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/divider', { from: '#fbf6ee', to: '#f4ead9' }) %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head center reveal"><div><div class="eyebrow">Why shop with us</div><h2>The Yaal <em>promise</em></h2><%- include('../partials/ornament') %></div></div>
+    <div class="steps">
+      <div class="step reveal" style="--d:0ms"><svg class="sic"><use href="#y-saree"/></svg><h3>Chosen by hand</h3><p>Every piece is picked for its fabric, colour and finish, never bought in bulk without a look.</p></div>
+      <div class="step reveal" style="--d:90ms"><svg class="sic"><use href="#y-lotus"/></svg><h3>See it before you buy</h3><p>Every piece is draped and filmed. Ask for a video of any product before you order.</p></div>
+      <div class="step reveal" style="--d:180ms"><svg class="sic"><use href="#y-chat"/></svg><h3>Personal styling</h3><p>Not sure what suits the occasion? WhatsApp us and we'll help you put a look together.</p></div>
+      <div class="step reveal" style="--d:270ms"><svg class="sic"><use href="#y-box"/></svg><h3>Packed with care</h3><p>Every order is checked, folded and packed by hand in Tamil Nadu before it ships.</p></div>
+    </div>
+  </div>
+</section>
+<%- include('../partials/divider', { from: '#f4ead9', to: '#fbf6ee' }) %>
+<section class="section">
+  <div class="container">
+    <div class="photo-row">
+      <% photos.slice(0, 5).forEach(g => { %><button class="ig reveal" data-lightbox="<%= g.file %>" data-type="image" data-alt="<%= g.title %>" aria-label="View photo: <%= g.title %>"><img src="<%= g.file %>" alt="<%= g.title %>" loading="lazy"><span class="cap"><%= g.title %></span></button><% }) %>
+    </div>
+  </div>
+</section>
+<% if (reviews.length) { %>
+<section class="section tint">
+  <div class="container">
+    <div class="section-head reveal"><div><div class="eyebrow">Kind words</div><h2>From our customers</h2></div><a class="link-arrow" href="/#reviews">More reviews</a></div>
+    <div class="rev-track">
+      <% reviews.forEach(r => { %>
+      <figure class="rev" style="margin:0"><div class="stars"><%= '★'.repeat(Math.max(1, Math.min(5, r.rating))) %></div><q><%= r.text %></q>
+        <figcaption class="who"><span class="av"><%= initial(r.name) %></span><div><%= r.name %><small>Customer</small></div></figcaption></figure>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+<%- include('../partials/footer') %>

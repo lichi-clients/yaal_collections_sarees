@@ -1,0 +1,18 @@
+<%- include('_acct-top') %>
+<div class="block-head"><h1 class="page-title">Saved Addresses</h1><a class="btn btn-wine" href="/account/addresses/new">+ Add address</a></div>
+<% if (!addresses.length) { %><div class="empty">No saved addresses yet. Add one now or at checkout.</div><% } %>
+<div class="addr-grid">
+<% addresses.forEach(a => { %>
+  <div class="acard addr<%= a.is_default ? ' def' : '' %>">
+    <% if (a.is_default) { %><span class="def-tag">Default</span><% } %>
+    <b><%= a.name %></b>
+    <p><%= a.line1 %><% if (a.line2) { %><br><%= a.line2 %><% } %><% if (a.landmark) { %><br>Near <%= a.landmark %><% } %><br><%= a.city %>, <%= a.state %> - <%= a.pincode %><br>📞 <%= a.phone %></p>
+    <div class="links">
+      <a href="/account/addresses/<%= a.id %>">Edit</a>
+      <% if (!a.is_default) { %><form method="post" action="/account/addresses/<%= a.id %>/default"><input type="hidden" name="_csrf" value="<%= pcsrf() %>"><button class="btn-link">Make default</button></form><% } %>
+      <form method="post" action="/account/addresses/<%= a.id %>/delete" data-confirm="Delete this address?"><input type="hidden" name="_csrf" value="<%= pcsrf() %>"><button class="btn-link danger">Delete</button></form>
+    </div>
+  </div>
+<% }) %>
+</div>
+<%- include('_acct-bottom') %>

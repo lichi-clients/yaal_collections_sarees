@@ -1,0 +1,10 @@
+<%- include('_acct-top') %>
+<h1 class="page-title"><%= title %></h1>
+<% if (error) { %><div class="alert err"><%= error %></div><% } %>
+<form method="post" action="/account/addresses<%= a.id ? '/' + a.id : '' %>" class="form-card">
+  <input type="hidden" name="_csrf" value="<%= pcsrf() %>"><input type="hidden" name="next" value="<%= next %>">
+  <%- include('../partials/address-fields', { a }) %>
+  <label class="check"><input type="checkbox" name="is_default" value="1" <%= a.is_default ? 'checked' : '' %>> Make this my default address</label>
+  <div class="actions"><button class="btn btn-wine">Save address</button><a class="btn btn-outline" href="<%= next === '/checkout' ? '/checkout' : '/account/addresses' %>">Cancel</a></div>
+</form>
+<%- include('_acct-bottom') %>

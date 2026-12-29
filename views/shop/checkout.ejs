@@ -1,0 +1,53 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="section shop-section">
+  <div class="container">
+    <ol class="steps-bar"><li class="done"><a href="/cart">Bag</a></li><li class="on">Address & payment</li><li>Order placed</li></ol>
+    <h1 class="page-title">Checkout</h1>
+    <% if (error) { %><div class="alert err"><%= error %></div><% } %>
+    <% if (!pays.length) { %><div class="alert err">Online ordering is paused right now. Please <a href="<%= wa('Hi! I would like to order from your shop.') %>" target="_blank" rel="noopener">order on WhatsApp</a>.</div><% } %>
+    <form method="post" action="/checkout" class="cart-layout" id="checkout">
+      <input type="hidden" name="_csrf" value="<%= pcsrf() %>">
+      <div class="co-main">
+        <div class="co-block">
+          <h2><span>1</span> Delivery address</h2>
+          <div class="addr-choices">
+            <% addresses.forEach(a => { %>
+              <label class="choice"><input type="radio" name="address_id" value="<%= a.id %>" <%= String(form.address_id) === String(a.id) ? 'checked' : '' %>>
+                <span><b><%= a.name %></b><%= a.is_default ? ' · Default' : '' %><br><%= a.line1 %><%= a.line2 ? ', ' + a.line2 : '' %><%= a.landmark ? ', near ' + a.landmark : '' %>, <%= a.city %>, <%= a.state %> - <%= a.pincode %><br>📞 <%= a.phone %>
+                <a class="edit" href="/account/addresses/<%= a.id %>">Edit</a></span></label>
+            <% }) %>
+            <label class="choice new"><input type="radio" name="address_id" value="new" <%= form.address_id === 'new' ? 'checked' : '' %> data-reveal="#new-addr"><span><b>+ Deliver to a new address</b></span></label>
+          </div>
+          <div id="new-addr" class="new-addr" <%= form.address_id === 'new' ? '' : 'hidden' %>>
+            <%- include('../partials/address-fields', { a: newAddr }) %>
+            <label class="check"><input type="checkbox" name="save_address" value="1" checked> Save this address to my account</label>
+          </div>
+        </div>
+        <div class="co-block">
+          <h2><span>2</span> Payment</h2>
+          <div class="addr-choices">
+            <% pays.forEach(p => { %><label class="choice"><input type="radio" name="payment" value="<%= p.key %>" <%= form.payment === p.key ? 'checked' : '' %>><span><b><%= p.label %></b><br><small class="muted"><%= p.help %></small></span></label><% }) %>
+          </div>
+        </div>
+        <div class="co-block">
+          <h2><span>3</span> Note for us <small class="muted">(optional)</small></h2>
+          <textarea name="note" maxlength="500" placeholder="Gift message, preferred delivery time, anything we should know…"><%= form.note || '' %></textarea>
+        </div>
+      </div>
+      <aside class="summary">
+        <h3>Your order</h3>
+        <ul class="mini">
+          <% cart.lines.forEach(l => { %><li><img src="<%= l.p.image %>" alt=""><div><b><%= l.p.name %></b><small><%= l.p.code %><%= l.size ? ' · Size ' + l.size : '' %> · Qty <%= l.qty %></small></div><span><%= inr(l.total) %></span></li><% }) %>
+        </ul>
+        <div class="row"><span>Subtotal</span><span><%= inr(cart.subtotal) %></span></div>
+        <% if (cart.savings > 0) { %><div class="row save"><span>You save</span><span>− <%= inr(cart.savings) %></span></div><% } %>
+        <div class="row"><span>Shipping</span><span><%= shipping ? inr(shipping) : 'Free' %></span></div>
+        <div class="row grand"><span>Total</span><span><%= inr(cart.subtotal + shipping) %></span></div>
+        <button class="btn btn-wine block" <%= pays.length ? '' : 'disabled' %> data-once>Place order · <%= inr(cart.subtotal + shipping) %></button>
+        <p class="hint center">By placing the order you agree to be contacted on WhatsApp / phone about your delivery.</p>
+      </aside>
+    </form>
+  </div>
+</section>
+<%- include('../partials/footer') %>

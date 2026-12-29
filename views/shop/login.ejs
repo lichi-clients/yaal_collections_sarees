@@ -1,0 +1,21 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="section auth-section">
+  <div class="container auth">
+    <div class="auth-card">
+      <div class="eyebrow">Welcome back</div>
+      <h1>Sign in</h1>
+      <p class="muted">Sign in to check out, track your orders and use your saved addresses.</p>
+      <% if (error) { %><div class="alert err"><%= error %></div><% } %>
+      <form method="post" action="/account/login">
+        <input type="hidden" name="_csrf" value="<%= pcsrf() %>"><input type="hidden" name="next" value="<%= next %>">
+        <label for="l-id">Mobile number or email</label><input id="l-id" name="login" required maxlength="120" value="<%= form.login || '' %>" autocomplete="username" autofocus>
+        <label for="l-pw">Password</label><input id="l-pw" type="password" name="password" required autocomplete="current-password">
+        <button class="btn btn-wine block">Sign in</button>
+      </form>
+      <p class="switch">New here? <a href="/account/register?next=<%= encodeURIComponent(next) %>">Create an account</a></p>
+      <p class="hint">Forgot your password? <a href="<%= wa('Hi! I forgot the password for my shop account. My registered mobile number is: ') %>" target="_blank" rel="noopener">Message us on WhatsApp</a> and we'll reset it.</p>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

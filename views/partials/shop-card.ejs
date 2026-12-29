@@ -1,0 +1,12 @@
+<a class="scard reveal" href="/shop/<%= p.slug %>">
+  <div class="img">
+    <img src="<%= p.image || '/img/placeholder.svg' %>" alt="<%= p.name %>" loading="lazy">
+    <% if (p.stock <= 0) { %><span class="flag sold">Sold out</span><% } else if (p.is_new) { %><span class="flag">New</span><% } %>
+    <% if (offPct(p)) { %><span class="off"><%= offPct(p) %>% off</span><% } %>
+  </div>
+  <div class="meta">
+    <div class="cat"><%= p.cat ? p.cat.replace(/ Sarees$/, '') : p.fabric %></div>
+    <h3><%= p.name %></h3>
+    <div class="prices"><b><%= inr(priceOf(p)) %></b><% if (offPct(p)) { %> <s><%= inr(p.regular_price) %></s><% } %></div>
+  </div>
+</a>

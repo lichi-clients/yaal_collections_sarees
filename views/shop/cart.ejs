@@ -1,0 +1,55 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="section shop-section">
+  <div class="container">
+    <div class="crumbs dark"><a href="/">Home</a> / <a href="/shop">Shop</a> / Bag</div>
+    <h1 class="page-title">Your Bag <% if (cart.count) { %><small>(<%= cart.count %> item<%= cart.count === 1 ? '' : 's' %>)</small><% } %></h1>
+    <% if (note) { %><div class="alert <%= note.type === 'ok' ? 'ok' : 'err' %>"><%= note.msg %></div><% } %>
+    <% if (!cart.lines.length) { %>
+      <div class="empty big"><%- icon('bag') %><h2>Your bag is empty</h2><p>Explore our handpicked collection of silks, cottons and designer pieces.</p><a class="btn btn-wine" href="/shop">Start shopping</a></div>
+    <% } else { %>
+    <div class="cart-layout">
+      <div class="cart-lines">
+        <% cart.lines.forEach(l => { %>
+        <div class="cline<%= l.problem ? ' bad' : '' %>">
+          <a href="/shop/<%= l.p.slug %>" class="cimg"><img src="<%= l.p.image || '/img/placeholder.svg' %>" alt="<%= l.p.name %>"></a>
+          <div class="cinfo">
+            <a href="/shop/<%= l.p.slug %>"><h3><%= l.p.name %></h3></a>
+            <div class="muted small"><%= l.p.code %><%= l.size ? ' · Size ' + l.size : '' %> · <%= l.p.fabric %></div>
+            <div class="cprice"><b><%= inr(l.price) %></b><% if (l.mrp > l.price) { %> <s><%= inr(l.mrp) %></s><% } %></div>
+            <% if (l.problem) { %><div class="problem"><%= l.problem %></div><% } %>
+            <div class="cactions">
+              <form method="post" action="/cart/update" class="qty-form">
+                <input type="hidden" name="_csrf" value="<%= pcsrf() %>"><input type="hidden" name="product_id" value="<%= l.p.id %>"><input type="hidden" name="size" value="<%= l.size %>">
+                <label class="qty"><span>Qty</span><select name="qty" data-autosubmit>
+                  <% for (let i = 1; i <= Math.max(l.maxQty, l.qty); i++) { %><option <%= i === l.qty ? 'selected' : '' %>><%= i %></option><% } %></select></label>
+                <noscript><button class="btn-link">Update</button></noscript>
+              </form>
+              <form method="post" action="/cart/update">
+                <input type="hidden" name="_csrf" value="<%= pcsrf() %>"><input type="hidden" name="product_id" value="<%= l.p.id %>"><input type="hidden" name="size" value="<%= l.size %>">
+                <button class="btn-link" name="remove" value="1">Remove</button>
+              </form>
+            </div>
+          </div>
+          <div class="ctotal"><%= inr(l.total) %></div>
+        </div>
+        <% }) %>
+        <a href="/shop" class="link-arrow" style="margin-top:20px">Continue shopping</a>
+      </div>
+      <aside class="summary">
+        <h3>Order summary</h3>
+        <div class="row"><span>Subtotal (<%= cart.count %> item<%= cart.count === 1 ? '' : 's' %>)</span><span><%= inr(cart.subtotal) %></span></div>
+        <% if (cart.savings > 0) { %><div class="row save"><span>You save</span><span>− <%= inr(cart.savings) %></span></div><% } %>
+        <div class="row"><span>Shipping</span><span><%= shipping ? inr(shipping) : 'Free' %></span></div>
+        <% if (Number(s.free_shipping_above) && shipping) { %><div class="hint">Add <%= inr(Number(s.free_shipping_above) - cart.subtotal) %> more for free shipping.</div><% } %>
+        <div class="row grand"><span>Total</span><span><%= inr(cart.subtotal + shipping) %></span></div>
+        <% if (cart.ok) { %><a class="btn btn-wine block" href="/checkout">Proceed to checkout</a>
+        <% } else { %><button class="btn btn-wine block" disabled>Fix the items above to continue</button><% } %>
+        <% if (!customer) { %><p class="hint center">You'll sign in or create an account at checkout so you can track your order.</p><% } %>
+        <ul class="trust"><li><%- icon('shield') %> Secure checkout</li><% if (s.cod_enabled === '1') { %><li><%- icon('cash') %> Cash on delivery</li><% } %><li><%- icon('truck') %> Shipping across India</li></ul>
+      </aside>
+    </div>
+    <% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

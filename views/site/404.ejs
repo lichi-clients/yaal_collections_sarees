@@ -1,0 +1,4 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="section center"><div class="container"><% if (typeof expired !== 'undefined' && expired) { %><div class="eyebrow">Please try again</div><h1>Your session expired</h1><p class="lead">For your security the form timed out. Go back, refresh the page and try again.</p><a href="javascript:history.back()" class="btn btn-wine">Go back</a><% } else { %><svg class="nf-art" aria-hidden="true"><use href="#y-saree"/></svg><div class="eyebrow">404</div><h1>This page has <em>walked off the rail</em></h1><p class="lead">The page you're looking for doesn't exist or has moved.</p><a href="/" class="btn btn-wine">Back to home</a> <a href="/shop" class="btn btn-outline">Visit the shop</a><% } %></div></section>
+<%- include('../partials/footer') %>

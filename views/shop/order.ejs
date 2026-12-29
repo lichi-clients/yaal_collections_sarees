@@ -1,0 +1,44 @@
+<%- include('_acct-top') %>
+<% if (placed && o.status !== 'cancelled') { %>
+  <div class="placed">
+    <div class="tick"><%- icon('check') %></div>
+    <div><h1>Thank you! Your order is placed.</h1><p>Order <b><%= o.order_no %></b> · <%= inr(o.total) %>. We'll confirm it on WhatsApp / phone shortly.</p></div>
+  </div>
+<% } else { %><h1 class="page-title">Order <%= o.order_no %></h1><% } %>
+<% if (upi) { %>
+  <div class="pay-box">
+    <h2>Complete your UPI payment</h2>
+    <p>Please pay <b><%= inr(o.total) %></b> to UPI ID <b class="upi"><%= s.upi_id %></b><%= s.upi_name ? ' (' + s.upi_name + ')' : '' %>, then send us the payment screenshot. We ship once the payment is received.</p>
+    <div class="actions"><a class="btn btn-wine" href="<%= upi %>">Pay with UPI app</a>
+      <a class="btn btn-wa" href="<%= wa('Hi! I have paid ' + inr(o.total) + ' for order ' + o.order_no + '. Sharing the payment screenshot.') %>" target="_blank" rel="noopener"><%- icon('whatsapp') %> Send payment screenshot</a></div>
+    <p class="hint">The "Pay with UPI app" button works on phones with Google Pay, PhonePe, Paytm or BHIM installed.</p>
+  </div>
+<% } else if (placed && o.status !== 'cancelled') { %>
+  <div class="actions" style="margin:-10px 0 26px"><a class="btn btn-wa" href="<%= wa('Hi! I just placed order ' + o.order_no + ' (' + inr(o.total) + ') on your website.') %>" target="_blank" rel="noopener"><%- icon('whatsapp') %> Send us your order on WhatsApp</a></div>
+<% } %>
+<% if (o.status === 'cancelled') { %>
+  <div class="alert err">This order was cancelled on <%= ist((o.events.find(e => e.status === 'cancelled') || o).created_at) %>.</div>
+<% } else { const cur = steps.indexOf(o.status); %>
+  <ol class="track"><% steps.forEach((st, i) => { const ev = o.events.filter(e => e.status === st).pop(); %>
+    <li class="<%= i < cur ? 'done' : i === cur ? 'on' : '' %>"><span class="dot"><%- i <= cur ? icon('check') : '' %></span><b><%= STATUS_LABEL[st] %></b><small><%= ev ? ist(ev.created_at).split(',')[0] : '' %></small></li>
+  <% }) %></ol>
+  <% if (o.status === 'shipped' && (o.courier || o.tracking_no)) { %><div class="alert ok">🚚 Shipped<%= o.courier ? ' via ' + o.courier : '' %><%= o.tracking_no ? ' · Tracking number: ' + o.tracking_no : '' %></div><% } %>
+<% } %>
+<div class="acct-block">
+  <h2>Items</h2>
+  <div class="oitems">
+    <% o.items.forEach(i => { %><div class="oi"><img src="<%= i.image || '/img/placeholder.svg' %>" alt=""><div><b><%= i.name %></b><small><%= i.code %><%= i.size ? ' · Size ' + i.size : '' %> · <%= inr(i.price) %> × <%= i.qty %></small></div><span><%= inr(i.price * i.qty) %></span></div><% }) %>
+  </div>
+  <div class="sum-rows"><div class="row"><span>Subtotal</span><span><%= inr(o.subtotal) %></span></div><div class="row"><span>Shipping</span><span><%= o.shipping ? inr(o.shipping) : 'Free' %></span></div><div class="row grand"><span>Total</span><span><%= inr(o.total) %></span></div></div>
+</div>
+<div class="acct-two">
+  <div class="acct-block"><h2>Delivery address</h2><p><b><%= o.ship_name %></b><br><%= addressText %><br>📞 <%= o.ship_phone %></p></div>
+  <div class="acct-block"><h2>Payment</h2><p><%= PAY_LABEL[o.payment_method] %><br>Status: <b><%= o.payment_status %></b></p>
+    <% if (o.customer_note) { %><p class="muted">Your note: <%= o.customer_note %></p><% } %></div>
+</div>
+<div class="actions">
+  <a class="btn btn-wa" href="<%= wa('Hi! I have a question about my order ' + o.order_no + '.') %>" target="_blank" rel="noopener"><%- icon('whatsapp') %> Help with this order</a>
+  <% if (o.status === 'placed') { %><form method="post" action="/account/orders/<%= o.order_no %>/cancel" data-confirm="Cancel order <%= o.order_no %>?"><input type="hidden" name="_csrf" value="<%= pcsrf() %>"><button class="btn btn-outline">Cancel order</button></form><% } %>
+  <a class="btn btn-outline" href="/account/orders">All orders</a>
+</div>
+<%- include('_acct-bottom') %>

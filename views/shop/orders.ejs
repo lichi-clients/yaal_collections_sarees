@@ -1,0 +1,18 @@
+<%- include('_acct-top') %>
+<h1 class="page-title">My Orders</h1>
+<% if (!orders.length) { %><div class="empty big"><%- icon('bag') %><h2>No orders yet</h2><p>When you place an order, you can follow it here.</p><a class="btn btn-wine" href="/shop">Shop sarees</a></div><% } %>
+<% orders.forEach(o => { %>
+  <article class="ocard">
+    <header>
+      <div><small>Order</small><b><%= o.order_no %></b></div>
+      <div><small>Placed on</small><b><%= ist(o.created_at).split(',')[0] %></b></div>
+      <div><small>Total</small><b><%= inr(o.total) %></b></div>
+      <span class="ost st-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span>
+    </header>
+    <div class="oitems">
+      <% o.items.forEach(i => { %><div class="oi"><img src="<%= i.image || '/img/placeholder.svg' %>" alt=""><div><b><%= i.name %></b><small><%= i.code %><%= i.size ? ' · Size ' + i.size : '' %> · Qty <%= i.qty %> · <%= inr(i.price * i.qty) %></small></div></div><% }) %>
+    </div>
+    <footer><span class="muted"><%= PAY_LABEL[o.payment_method] %> · payment <%= o.payment_status %><%= o.tracking_no ? ' · Tracking ' + o.tracking_no : '' %></span><a class="btn btn-outline sm" href="/account/orders/<%= o.order_no %>">View details</a></footer>
+  </article>
+<% }) %>
+<%- include('_acct-bottom') %>

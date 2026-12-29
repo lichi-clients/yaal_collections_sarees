@@ -1,0 +1,86 @@
+<%- include('_top', { pageTitle: 'Order ' + o.order_no }) %>
+<div class="topbar">
+  <h1>Order <%= o.order_no %> <span class="badge st-<%= o.status %>" style="font-family:Montserrat;font-size:.8rem;vertical-align:middle"><%= STATUS_LABEL[o.status] %></span></h1>
+  <div class="actions"><a class="btn light" href="/admin/orders/<%= o.id %>/print" target="_blank">🖨 Invoice / packing slip</a><a class="btn light" href="/admin/orders">← All orders</a></div>
+</div>
+<div class="cols-3">
+  <div class="stack">
+    <div class="card">
+      <h2>Items (<%= o.count %>)</h2>
+      <div class="table-wrap"><table class="items">
+        <thead><tr><th></th><th>Product</th><th>Price</th><th>Qty</th><th>Total</th></tr></thead>
+        <tbody><% o.items.forEach(i => { %>
+          <tr><td><img class="thumb" src="<%= i.image || '/img/placeholder.svg' %>" alt=""></td>
+            <td><% if (i.product_id) { %><a href="/admin/shop-products/<%= i.product_id %>"><b><%= i.name %></b></a><% } else { %><b><%= i.name %></b><% } %><br><small class="muted"><%= i.code %><%= i.size ? ' · Size ' + i.size : '' %></small></td>
+            <td><%= inr(i.price) %><% if (i.mrp > i.price) { %><br><small class="muted"><s><%= inr(i.mrp) %></s></small><% } %></td><td>× <%= i.qty %></td><td><b><%= inr(i.price * i.qty) %></b></td></tr>
+        <% }) %></tbody></table></div>
+      <div class="totals"><span>Subtotal</span><span><%= inr(o.subtotal) %></span><span>Shipping</span><span><%= o.shipping ? inr(o.shipping) : 'Free' %></span>
+        <span class="grand">Total</span><span class="grand"><%= inr(o.total) %></span></div>
+      <% if (o.customer_note) { %><div class="warn" style="margin:18px 0 0">📝 <b>Customer note:</b> <%= o.customer_note %></div><% } %>
+    </div>
+    <div class="grid2">
+      <div class="card">
+        <h2>Ship to</h2>
+        <div class="addr"><b><%= o.ship_name %></b>
+<%= o.ship_line1 %><% if (o.ship_line2) { %>
+<%= o.ship_line2 %><% } %><% if (o.ship_landmark) { %>
+Near <%= o.ship_landmark %><% } %>
+<%= o.ship_city %>, <%= o.ship_state %> - <%= o.ship_pincode %>
+📞 <a href="tel:<%= o.ship_phone %>"><%= o.ship_phone %></a></div>
+        <button type="button" class="btn sm light copy" style="margin-top:12px" data-copy="<%= o.ship_name %>, <%= addressText %>. Phone: <%= o.ship_phone %>">📋 Copy address</button>
+      </div>
+      <div class="card">
+        <h2>Customer</h2>
+        <% if (cust) { %>
+          <p style="margin:0 0 6px"><a href="/admin/customers/<%= cust.id %>"><b><%= cust.name %></b></a></p>
+          <p class="muted" style="margin:0 0 6px"><%= cust.phone %><%= cust.email ? ' · ' + cust.email : '' %></p>
+          <p class="muted" style="margin:0"><%= cust.orders %> order<%= cust.orders === 1 ? '' : 's' %> in total</p>
+        <% } else { %><p class="muted">Customer account deleted.</p><% } %>
+        <p class="muted" style="margin:12px 0 0">Ordered on <%= ist(o.created_at) %></p>
+      </div>
+    </div>
+    <div class="card">
+      <h2>Send on WhatsApp</h2>
+      <div class="wa-row">
+        <a class="btn wa" href="<%= wa.confirm %>" target="_blank" rel="noopener">✅ Order confirmation</a>
+        <% if (wa.payment) { %><a class="btn wa" href="<%= wa.payment %>" target="_blank" rel="noopener">💳 UPI payment request</a><% } %>
+        <a class="btn wa" href="<%= wa.shipped %>" target="_blank" rel="noopener">🚚 Shipped + tracking</a>
+        <a class="btn wa" href="<%= wa.delivered %>" target="_blank" rel="noopener">💐 Delivered / feedback</a>
+        <a class="btn light" href="tel:<%= o.ship_phone %>">📞 Call</a>
+      </div>
+      <p class="muted" style="margin:10px 0 0;font-size:.85rem">Save the courier and tracking number first — the "Shipped" message includes them.</p>
+    </div>
+  </div>
+  <div class="stack">
+    <form class="card form" method="post" action="/admin/orders/<%= o.id %>" style="max-width:none" <%- o.status !== 'cancelled' ? 'data-confirm-cancel' : '' %>>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Manage order</h2>
+      <div class="field"><label for="st">Order status</label>
+        <select id="st" name="status" <%= o.status === 'cancelled' ? 'disabled' : '' %>><% ORDER_STATUSES.forEach(st => { %><option value="<%= st %>" <%= o.status === st ? 'selected' : '' %>><%= STATUS_LABEL[st] %></option><% }) %></select>
+        <div class="help"><%= o.status === 'cancelled' ? 'This order is cancelled; its items were returned to stock.' : 'Placed → Confirmed → Packed → Shipped → Delivered. Cancelling returns the items to stock.' %></div></div>
+      <% if (o.status === 'cancelled') { %><input type="hidden" name="status" value="cancelled"><% } %>
+      <div class="grid2">
+        <div class="field"><label for="ps">Payment</label>
+          <select id="ps" name="payment_status"><% PAY_STATUSES.forEach(p => { %><option value="<%= p %>" <%= o.payment_status === p ? 'selected' : '' %>><%= p[0].toUpperCase() + p.slice(1) %></option><% }) %></select>
+          <div class="help"><%= PAY_LABEL[o.payment_method] %><%= o.payment_method === 'cod' ? ' — marked paid automatically when delivered.' : '' %></div></div>
+        <div class="field"><label for="pr">Payment reference</label><input type="text" id="pr" name="payment_ref" value="<%= o.payment_ref %>" placeholder="UPI transaction ID"></div>
+        <div class="field"><label for="cr">Courier</label><input type="text" id="cr" name="courier" value="<%= o.courier %>" placeholder="e.g. DTDC, India Post"></div>
+        <div class="field"><label for="tn">Tracking number</label><input type="text" id="tn" name="tracking_no" value="<%= o.tracking_no %>"></div>
+      </div>
+      <div class="field"><label for="an">Internal notes</label><textarea id="an" name="admin_notes" placeholder="Only visible to you"><%= o.admin_notes %></textarea></div>
+      <div class="actions"><button class="btn">Save changes</button></div>
+    </form>
+    <div class="card">
+      <h2>History</h2>
+      <ul class="timeline"><% o.events.forEach(e => { %>
+        <li><b><%= e.status === 'payment' ? '💳 ' + e.note : STATUS_LABEL[e.status] || e.status %></b><% if (e.note && e.status !== 'payment') { %> — <%= e.note %><% } %><small><%= ist(e.created_at) %></small></li>
+      <% }) %></ul>
+    </div>
+  </div>
+</div>
+<script>
+document.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => { navigator.clipboard.writeText(b.dataset.copy).then(() => { b.textContent = '✔ Copied'; }); }));
+const f = document.querySelector('[data-confirm-cancel]');
+f && f.addEventListener('submit', e => { if (f.status.value === 'cancelled' && !confirm('Cancel this order? Its items go back into stock and it cannot be reopened.')) e.preventDefault(); });
+</script>
+<%- include('_bottom') %>

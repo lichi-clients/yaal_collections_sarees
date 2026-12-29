@@ -1,0 +1,27 @@
+<%- include('_acct-top') %>
+<h1 class="page-title">My Account</h1>
+<div class="acct-cards">
+  <a href="/account/orders" class="acard"><b><%= counts.n %></b><span>Orders placed</span></a>
+  <a href="/account/orders" class="acard"><b><%= counts.open || 0 %></b><span>On the way</span></a>
+  <a href="/cart" class="acard"><b><%= cartCount %></b><span>Items in bag</span></a>
+</div>
+<div class="acct-block">
+  <div class="block-head"><h2>Recent orders</h2><a class="link-arrow" href="/account/orders">All orders</a></div>
+  <% if (orders.length) { orders.forEach(o => { %>
+    <a class="orow" href="/account/orders/<%= o.order_no %>">
+      <img src="<%= o.img || '/img/placeholder.svg' %>" alt="">
+      <div><b><%= o.order_no %></b><small><%= ist(o.created_at) %> · <%= o.cnt %> item<%= o.cnt === 1 ? '' : 's' %> · <%= inr(o.total) %></small></div>
+      <span class="ost st-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span>
+    </a>
+  <% }) } else { %><p class="muted">You haven't ordered yet. <a class="link-arrow" href="/shop">Shop the collection</a></p><% } %>
+</div>
+<div class="acct-block">
+  <div class="block-head"><h2>Default address</h2><a class="link-arrow" href="/account/addresses">Manage</a></div>
+  <% if (addr) { %><p><b><%= addr.name %></b><br><%= addr.line1 %><%= addr.line2 ? ', ' + addr.line2 : '' %>, <%= addr.city %>, <%= addr.state %> - <%= addr.pincode %><br>📞 <%= addr.phone %></p>
+  <% } else { %><p class="muted">No saved address yet. <a class="link-arrow" href="/account/addresses/new">Add one</a></p><% } %>
+</div>
+<div class="acct-block">
+  <div class="block-head"><h2>Profile</h2><a class="link-arrow" href="/account/profile">Edit</a></div>
+  <p><%= me.name %> · <%= me.phone %><%= me.email ? ' · ' + me.email : '' %></p>
+</div>
+<%- include('_acct-bottom') %>

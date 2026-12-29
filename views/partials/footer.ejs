@@ -1,0 +1,49 @@
+<footer class="site-footer">
+  <div class="zari" aria-hidden="true"></div>
+  <svg class="foot-feather l" aria-hidden="true"><use href="#y-feather"/></svg>
+  <svg class="foot-feather r" aria-hidden="true"><use href="#y-feather"/></svg>
+  <div class="container">
+    <div class="foot-top">
+      <a href="/" class="foot-logo" aria-label="<%= s.business_name %> home"><img src="/img/logo-light.png" alt="<%= s.business_name %>: Timeless style, uniquely you" width="220" height="227" loading="lazy"></a>
+    </div>
+    <div class="foot-grid">
+      <div>
+        <h4>Yaal Collections</h4>
+        <p>Handpicked silk, silk cotton and cotton sarees, kurti sets and festive wear from Tamil Nadu. Shop online or order on WhatsApp, delivered across India.</p>
+        <div class="socials">
+          <% if (s.instagram) { %><a href="<%= s.instagram %>" target="_blank" rel="noopener"><%- icon('instagram') %> Instagram</a><% } %>
+          <% if (s.facebook) { %><a href="<%= s.facebook %>" target="_blank" rel="noopener"><%- icon('link') %> Facebook</a><% } %>
+          <% if (s.youtube) { %><a href="<%= s.youtube %>" target="_blank" rel="noopener"><%- icon('youtube') %> YouTube</a><% } %>
+        </div>
+      </div>
+      <div>
+        <h4>Shop</h4>
+        <ul><li><a href="/shop">Shop All</a></li><li><a href="/shop?only=new">New Arrivals</a></li><% navCats.forEach(c => { %><li><a href="/shop?c=<%= c.slug %>"><%= c.name %></a></li><% }) %></ul>
+      </div>
+      <div>
+        <h4>Explore</h4>
+        <ul><li><a href="/stories">Yaal Stories</a></li><li><a href="/about">Our Story</a></li><li><a href="/gallery">Lookbook</a></li><li><a href="/offers">Offers</a></li><li><a href="/account/orders">My Orders</a></li><li><a href="/contact">Contact</a></li></ul>
+      </div>
+      <div>
+        <h4>Talk to us</h4>
+        <ul>
+          <li><a href="<%= wa('Hi ' + s.business_name + '!') %>" target="_blank" rel="noopener">WhatsApp us</a></li>
+          <% if (s.phone) { %><li><a href="tel:<%= s.phone.replace(/[^\d+]/g, '') %>"><%= s.phone %></a></li><% } %>
+          <% if (s.phone2) { %><li><a href="tel:<%= s.phone2.replace(/[^\d+]/g, '') %>"><%= s.phone2 %></a></li><% } %>
+          <% if (s.email) { %><li><a href="mailto:<%= s.email %>"><%= s.email %></a></li><% } %>
+          <% if (s.address) { %><li><% if (mapsUrl) { %><a href="<%= mapsUrl %>" target="_blank" rel="noopener"><%= s.address %></a><% } else { %><%= s.address %><% } %></li><% } %>
+          <% nl2br(s.hours).forEach(h => { %><li class="dim"><%= h %></li><% }) %>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <%= year %> <%= s.business_name %>. All rights reserved.</span>
+      <svg class="fb-rule" aria-hidden="true"><use href="#y-rule"/></svg>
+      <span>Website by Lichi Digital</span>
+    </div>
+  </div>
+</footer>
+<a class="wa-float" href="<%= wa('Hi ' + s.business_name + ', I would like to know more about your collection.') %>" target="_blank" rel="noopener" aria-label="Chat on WhatsApp"><%- icon('whatsapp') %></a>
+<script src="/js/site.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<%- include('_top', { pageTitle: c.name }) %>
+<div class="topbar"><h1><%= c.name %></h1><a class="btn light" href="/admin/customers">← All customers</a></div>
+<div class="cols-3">
+  <div class="stack">
+    <div class="card">
+      <dl class="kv">
+        <dt>Mobile</dt><dd><a href="tel:<%= c.phone %>"><%= c.phone %></a></dd>
+        <dt>Email</dt><dd><%= c.email || '—' %></dd>
+        <dt>Joined</dt><dd><%= ist(c.created_at) %></dd>
+        <dt>Last sign-in</dt><dd><%= c.last_login ? ist(c.last_login) : '—' %></dd>
+      </dl>
+      <div class="actions" style="margin-top:18px"><a class="btn wa" href="<%= wa %>" target="_blank" rel="noopener">WhatsApp</a><a class="btn light" href="tel:<%= c.phone %>">Call</a></div>
+    </div>
+    <div class="card">
+      <h2>Orders (<%= orders.length %>)</h2>
+      <% if (orders.length) { %><div class="table-wrap"><table>
+        <thead><tr><th>Order</th><th>Date</th><th>Items</th><th>Total</th><th>Status</th></tr></thead>
+        <tbody><% orders.forEach(o => { %><tr><td><a href="/admin/orders/<%= o.id %>"><b><%= o.order_no %></b></a></td><td><%= ist(o.created_at) %></td><td><%= o.cnt %></td><td><%= inr(o.total) %></td><td><span class="badge st-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span></td></tr><% }) %></tbody>
+      </table></div><% } else { %><p class="muted" style="margin:0">No orders yet.</p><% } %>
+    </div>
+    <% if (cart.length) { %><div class="card"><h2>In their bag right now</h2><ul style="margin:0;padding-left:18px"><% cart.forEach(i => { %><li><b><%= i.code %></b> <%= i.name %><%= i.size ? ' (' + i.size + ')' : '' %> × <%= i.qty %></li><% }) %></ul></div><% } %>
+  </div>
+  <div class="stack">
+    <div class="card"><h2>Saved addresses</h2>
+      <% if (addresses.length) { addresses.forEach(a => { %><p style="margin:0 0 14px"><b><%= a.name %></b><%= a.is_default ? ' · Default' : '' %><br><span class="muted"><%= addressText(a) %><br><%= a.phone %></span></p><% }) } else { %><p class="muted" style="margin:0">None saved.</p><% } %>
+    </div>
+    <form class="card form" method="post" action="/admin/customers/<%= c.id %>/password" data-confirm="Reset this customer's password? They will be signed out." style="max-width:none">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <h2>Reset password</h2>
+      <p class="muted" style="margin:0">If the customer forgot their password, set a new one here and share it with them on WhatsApp. They can change it in <i>My Profile</i>.</p>
+      <div class="field"><label for="pw">New password</label><input type="text" id="pw" name="password" minlength="6" required autocomplete="off"></div>
+      <div class="actions"><button class="btn">Reset password</button></div>
+    </form>
+  </div>
+</div>
+<%- include('_bottom') %>

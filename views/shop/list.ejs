@@ -1,0 +1,74 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="page-hero shop-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container">
+  <div class="crumbs"><a href="/">Home</a> / <a href="/shop">Shop</a><%= current ? ' / ' + current.name : '' %></div>
+  <h1><%= current ? current.name : 'The Collection' %></h1>
+  <svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg>
+  <p><%= current && current.description ? current.description : 'Silks, silk cottons, cottons, organzas and festive pieces, handpicked in Tamil Nadu and delivered to your door.' %></p>
+</div></section>
+<section class="section shop-section">
+  <div class="container shop-layout">
+    <button type="button" class="btn btn-outline filter-toggle" data-toggle="#shop-side" aria-controls="shop-side" aria-expanded="false"><%- icon('filter') %> Filters<%= activeFilters ? ' (on)' : '' %></button>
+    <aside class="shop-side" id="shop-side">
+      <form class="side-search" action="/shop" method="get" role="search">
+        <% if (current) { %><input type="hidden" name="c" value="<%= current.slug %>"><% } %>
+        <label for="q" class="sr">Search the collection</label>
+        <input id="q" type="search" name="q" value="<%= q %>" placeholder="Search styles, colours…"><button aria-label="Search"><%- icon('search') %></button>
+      </form>
+      <div class="side-block">
+        <h4>Show</h4>
+        <a class="<%= !only ? 'on' : '' %>" href="<%= url({ only: '', page: '' }) %>">Everything</a>
+        <a class="<%= only === 'sale' ? 'on' : '' %>" href="<%= url({ only: 'sale', page: '' }) %>">On sale</a>
+        <a class="<%= only === 'new' ? 'on' : '' %>" href="<%= url({ only: 'new', page: '' }) %>">New arrivals</a>
+        <a class="<%= only === 'instock' ? 'on' : '' %>" href="<%= url({ only: 'instock', page: '' }) %>">In stock only</a>
+      </div>
+      <div class="side-block">
+        <h4>Price</h4>
+        <a class="<%= !price ? 'on' : '' %>" href="<%= url({ price: '', page: '' }) %>">Any price</a>
+        <% PRICE_RANGES.forEach(r => { %><a class="<%= price && price.key === r.key ? 'on' : '' %>" href="<%= url({ price: r.key, page: '' }) %>"><%= r.label %></a><% }) %>
+      </div>
+      <div class="side-block">
+        <h4>Collection</h4>
+        <div class="scroll">
+          <a class="<%= !current ? 'on' : '' %>" href="<%= url({ c: '', page: '' }) %>">Shop all</a>
+          <% cats.forEach(c => { %><a class="<%= current && current.id === c.id ? 'on' : '' %>" href="<%= url({ c: c.slug, page: '' }) %>"><%= c.name.replace(/ Sarees$/, '') %> <small><%= c.cnt %></small></a><% }) %>
+        </div>
+      </div>
+      <div class="side-block">
+        <h4>Fabric</h4>
+        <div class="scroll">
+          <a class="<%= !fabric ? 'on' : '' %>" href="<%= url({ fabric: '', page: '' }) %>">All fabrics</a>
+          <% fabrics.forEach(f => { %><a class="<%= fabric === f.fabric ? 'on' : '' %>" href="<%= url({ fabric: f.fabric, page: '' }) %>"><%= f.fabric %> <small><%= f.cnt %></small></a><% }) %>
+        </div>
+      </div>
+    </aside>
+    <div class="shop-main">
+      <div class="shop-bar">
+        <div><b><%= total %></b> piece<%= total === 1 ? '' : 's' %><% if (q) { %> for “<%= q %>”<% } %>
+          <% if (activeFilters) { %><span class="active-f">
+            <% if (current) { %><a href="<%= url({ c: '', page: '' }) %>"><%= current.name.replace(/ Sarees$/, '') %> ×</a><% } %>
+            <% if (fabric) { %><a href="<%= url({ fabric: '', page: '' }) %>"><%= fabric %> ×</a><% } %>
+            <% if (price) { %><a href="<%= url({ price: '', page: '' }) %>"><%= price.label %> ×</a><% } %>
+            <% if (only) { %><a href="<%= url({ only: '', page: '' }) %>"><%= { sale: 'On sale', new: 'New', instock: 'In stock' }[only] %> ×</a><% } %>
+            <% if (q) { %><a href="<%= url({ q: '', page: '' }) %>">“<%= q %>” ×</a><% } %>
+            <a class="clear" href="/shop">Clear all</a></span><% } %>
+        </div>
+        <form method="get" action="/shop" class="sort">
+          <% for (const [k, v] of Object.entries({ c: current && current.slug, fabric, price: price && price.key, only, q })) { if (v) { %><input type="hidden" name="<%= k %>" value="<%= v %>"><% } } %>
+          <label for="sort">Sort</label>
+          <select id="sort" name="sort" data-autosubmit><% Object.entries(SORTS).forEach(([k, v]) => { %><option value="<%= k %>" <%= sort === k ? 'selected' : '' %>><%= v %></option><% }) %></select>
+          <noscript><button class="btn btn-outline">Go</button></noscript>
+        </form>
+      </div>
+      <% if (products.length) { %>
+        <div class="shop-grid"><% products.forEach(p => { %><%- include('../partials/shop-card', { p }) %><% }) %></div>
+        <% if (pages > 1) { %><nav class="pager" aria-label="Pages">
+          <% if (page > 1) { %><a href="<%= url({ page: page - 1 }) %>">← Previous</a><% } %>
+          <% for (let i = 1; i <= pages; i++) { %><a class="<%= i === page ? 'on' : '' %>" href="<%= url({ page: i > 1 ? i : '' }) %>"><%= i %></a><% } %>
+          <% if (page < pages) { %><a href="<%= url({ page: page + 1 }) %>">Next →</a><% } %>
+        </nav><% } %>
+      <% } else { %><div class="empty">Nothing matches these filters. <a class="link-arrow" href="/shop">See the full collection</a></div><% } %>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

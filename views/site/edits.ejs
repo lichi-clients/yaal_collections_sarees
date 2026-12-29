@@ -1,0 +1,29 @@
+<%- include('../partials/head', { metaDesc: 'Watch Yaal Collections reels and lookbooks: sarees and kurti sets draped and filmed, then shop similar styles online.' }) %>
+<%- include('../partials/header') %>
+<section class="page-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container"><div class="crumbs"><a href="/">Home</a> / Stories</div><h1>Yaal Stories</h1><svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg><p>Reels and lookbooks of our sarees and kurti sets, so you can see the real colour, fabric and fall before you buy.</p></div></section>
+<section class="section" style="padding-top:20px">
+  <div class="container">
+    <% edits.forEach((ed, i) => { %>
+    <div class="svc-row reveal" id="<%= ed.slug %>">
+      <div class="svc-media">
+        <% if (ed.video) { %>
+          <video data-autoplay data-src="<%= ed.video %>" poster="<%= ed.poster %>" muted loop playsinline preload="none"></video>
+          <button class="play-btn" data-lightbox="<%= ed.video %>" data-type="video" data-poster="<%= ed.poster %>" aria-label="Watch with sound"><%- icon('play') %></button>
+        <% } else if (ed.poster) { %><img src="<%= ed.poster %>" alt="<%= ed.title %>" style="width:100%;height:100%;object-fit:cover;object-position:50% 20%"><% } %>
+      </div>
+      <div>
+        <div class="num">Story <%= ['I','II','III','IV','V','VI','VII','VIII'][i] || i + 1 %></div>
+        <h2><%= ed.title %></h2>
+        <p class="lead"><%= ed.summary %></p>
+        <% nl2br(ed.description).forEach(p => { %><p><%= p %></p><% }) %>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:20px">
+          <a href="/stories/<%= ed.slug %>" class="btn btn-outline"><%- icon(ed.video ? 'play' : 'star') %> <%= ed.video ? 'Watch & shop' : 'See the look' %></a>
+          <a href="<%= ed.shop_link || '/shop' %>" class="btn btn-wine"><%- icon('bag') %> Shop this look</a>
+        </div>
+      </div>
+    </div>
+    <% }) %>
+    <% if (!edits.length) { %><div class="empty">New stories coming soon — follow us on Instagram.</div><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

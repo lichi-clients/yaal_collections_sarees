@@ -1,0 +1,23 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="page-hero"><svg class="ph-feather l" aria-hidden="true"><use href="#y-feather"/></svg><svg class="ph-feather r" aria-hidden="true"><use href="#y-feather"/></svg><div class="container"><div class="crumbs"><a href="/">Home</a> / Offers</div><h1>Offers &amp; Specials</h1><svg class="ph-rule" aria-hidden="true"><use href="#y-rule"/></svg><p>Current offers at <%= s.business_name %>. Message us on WhatsApp with any questions.</p></div></section>
+<section class="section">
+  <div class="container">
+    <% if (offers.length) { %>
+    <div class="offer-grid">
+      <% offers.forEach(o => { %>
+      <article class="offer reveal">
+        <% if (o.image) { %><img src="<%= o.image %>" alt="" loading="lazy"><% } %>
+        <% if (o.badge) { %><span class="badge"><%= o.badge %></span><% } %>
+        <div class="body">
+          <h3><%= o.title %></h3><p><%= o.description %></p>
+          <% if (o.valid_till) { %><div class="valid">Valid till <%= new Date(o.valid_till).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) %></div><% } %>
+          <a href="<%= wa('Hi! I am interested in the offer: ' + o.title) %>" target="_blank" rel="noopener" class="btn btn-wa" style="align-self:flex-start"><%- icon('whatsapp') %> Ask on WhatsApp</a>
+        </div>
+      </article>
+      <% }) %>
+    </div>
+    <% } else { %><div class="empty">No running offers right now. Follow us on Instagram for upcoming specials.</div><% } %>
+  </div>
+</section>
+<%- include('../partials/footer') %>

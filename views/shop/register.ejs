@@ -1,0 +1,26 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<section class="section auth-section">
+  <div class="container auth">
+    <div class="auth-card">
+      <div class="eyebrow">Join Yaal Collections</div>
+      <h1>Create account</h1>
+      <p class="muted">Takes a minute. Save your addresses and follow every order from your phone.</p>
+      <% if (error) { %><div class="alert err"><%= error %></div><% } %>
+      <form method="post" action="/account/register">
+        <input type="hidden" name="_csrf" value="<%= pcsrf() %>"><input type="hidden" name="next" value="<%= next %>">
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label for="r-name">Your name *</label><input id="r-name" name="name" required maxlength="80" value="<%= form.name || '' %>" autocomplete="name">
+        <label for="r-phone">Mobile number *</label><input id="r-phone" name="phone" required inputmode="tel" maxlength="14" value="<%= form.phone || '' %>" autocomplete="tel" placeholder="10-digit mobile — used to sign in">
+        <label for="r-email">Email <small class="muted">(optional)</small></label><input id="r-email" type="email" name="email" maxlength="120" value="<%= form.email || '' %>" autocomplete="email">
+        <div class="form-grid">
+          <div><label for="r-pw">Password *</label><input id="r-pw" type="password" name="password" required minlength="6" autocomplete="new-password"></div>
+          <div><label for="r-pw2">Confirm password *</label><input id="r-pw2" type="password" name="confirm" required minlength="6" autocomplete="new-password"></div>
+        </div>
+        <button class="btn btn-wine block">Create account</button>
+      </form>
+      <p class="switch">Already have an account? <a href="/account/login?next=<%= encodeURIComponent(next) %>">Sign in</a></p>
+    </div>
+  </div>
+</section>
+<%- include('../partials/footer') %>

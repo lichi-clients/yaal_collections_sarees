@@ -1,0 +1,30 @@
+<%- include('_top', { pageTitle: 'Orders' }) %>
+<div class="topbar"><h1>Orders</h1><a class="btn light" href="/admin/orders.csv">⬇ Export CSV</a></div>
+<nav class="tabs">
+  <a href="/admin/orders" class="<%= !f.status ? 'on' : '' %>">All</a>
+  <a href="/admin/orders?status=open" class="<%= f.status === 'open' ? 'on' : '' %>">To process</a>
+  <% ORDER_STATUSES.forEach(st => { %><a href="/admin/orders?status=<%= st %>" class="<%= f.status === st ? 'on' : '' %>"><%= STATUS_LABEL[st] %><small><%= counts[st] || 0 %></small></a><% }) %>
+</nav>
+<form class="filters" method="get">
+  <% if (f.status) { %><input type="hidden" name="status" value="<%= f.status %>"><% } %>
+  <select name="pay"><option value="">Any payment status</option><% PAY_STATUSES.forEach(p => { %><option value="<%= p %>" <%= f.pay === p ? 'selected' : '' %>>Payment <%= p %></option><% }) %></select>
+  <input type="search" name="q" value="<%= f.q %>" placeholder="Order no, name, phone, tracking no">
+  <button class="btn light">Filter</button>
+</form>
+<% if (rows.length) { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Ship to</th><th>Items</th><th>Total</th><th>Payment</th><th>Status</th></tr></thead>
+  <tbody><% rows.forEach(o => { %>
+    <tr class="<%= o.status === 'cancelled' ? 'off' : '' %>">
+      <td><a href="/admin/orders/<%= o.id %>"><b><%= o.order_no %></b></a></td>
+      <td><%= ist(o.created_at) %></td>
+      <td><%= o.ship_name %><br><small class="muted"><%= o.ship_phone %></small></td>
+      <td><%= o.ship_city %>, <%= o.ship_state %></td>
+      <td><%= o.cnt %></td>
+      <td><b><%= inr(o.total) %></b></td>
+      <td><%= PAY_LABEL[o.payment_method] %><br><span class="badge pay-<%= o.payment_status %>"><%= o.payment_status %></span></td>
+      <td><span class="badge st-<%= o.status %>"><%= STATUS_LABEL[o.status] %></span></td>
+    </tr>
+  <% }) %></tbody></table></div>
+<% } else { %><div class="card muted">No orders <%= f.status || f.pay || f.q ? 'match these filters' : 'yet. When customers order from the website shop, they appear here' %>.</div><% } %>
+<%- include('_bottom') %>
